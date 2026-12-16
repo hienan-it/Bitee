@@ -1,0 +1,70 @@
+# CLAUDE.md — Bitee
+
+Tinder-style "what should we eat?" web app for Vietnamese dishes. Solo or group rooms (2–6 people) swipe the same deck; the first dish everyone likes is a **Match**. Personal side project and portfolio piece — code quality, tests and README matter as much as features.
+
+Read these before starting any task:
+- `docs/SPEC.md` — product scope, data model, Match logic, API contract
+- `docs/ROADMAP.md` — phased task list. Work on the **first unchecked task** unless told otherwise, and tick it when done.
+
+## Stack
+
+| Part | Tech |
+|---|---|
+| Backend | Java 21, Spring Boot 3.x, Maven, Spring Web, Spring Data JPA, Spring WebSocket (STOMP), Flyway, Actuator |
+| Database | PostgreSQL 16 |
+| Frontend | React 18 + TypeScript + Vite, Tailwind CSS, TanStack Query, `@stomp/stompjs`, `motion` (swipe gestures) |
+| Tests | JUnit 5, Testcontainers (Postgres), MockMvc; Vitest + Testing Library on the frontend |
+| Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH |
+
+No Redis, no auth, no user table in the MVP. Do not add dependencies outside this list without asking.
+
+## Repo layout
+
+```
+bitee/
+├── backend/            Spring Boot app (package root: io.github.hienan502.bitee)
+│   └── src/main/java/.../{dish,room,swipe,common,config}/   feature packages
+├── frontend/           React + Vite app
+├── infra/              docker-compose.prod.yml, nginx.conf, deploy scripts
+├── docs/               SPEC.md, ROADMAP.md, ADRs (docs/adr/NNN-title.md)
+├── docker-compose.yml  local dev: postgres (+ backend/frontend optional)
+└── README.md           English, portfolio-facing
+```
+
+Package by feature (`dish`, `room`, `swipe`), not by layer. Each feature holds its entity, repository, service, controller and DTOs.
+
+## Commands
+
+```bash
+docker compose up -d postgres                 # local DB
+cd backend && ./mvnw spring-boot:run          # API on :8080
+cd backend && ./mvnw verify                   # unit + integration tests (needs Docker)
+cd frontend && npm install && npm run dev     # UI on :5173, proxies /api and /ws to :8080
+cd frontend && npm run lint && npm run test && npm run build
+```
+
+Run the relevant test and build commands before calling a task done.
+
+## Conventions
+
+- **Schema changes only via Flyway** (`backend/src/main/resources/db/migration/V{n}__{desc}.sql`). Never edit an applied migration; add a new one. `spring.jpa.hibernate.ddl-auto=validate`.
+- **DTOs at the API boundary** (Java records). Never return JPA entities from controllers.
+- REST under `/api/v1`. WebSocket endpoint `/ws`, topics `/topic/rooms/{code}`. Error body: `{ "code": "ROOM_NOT_FOUND", "message": "..." }` via one `@RestControllerAdvice`.
+- Constructor injection only; `@Transactional` on service methods, not controllers.
+- Times in UTC (`Instant` / `timestamptz`).
+- Frontend: function components + hooks, server state in TanStack Query, no global store unless needed. API calls live in `frontend/src/api/`. UI is **mobile-first** (design at 375px width first).
+- Code, comments, commits, README in **English**. UI copy in **Vietnamese**.
+- Commits: Conventional Commits (`feat(room): ...`, `fix(swipe): ...`). One task from ROADMAP ≈ one or a few commits.
+- Releases: tag `vX.Y.Z` on `main` triggers deploy. Do not tag or push tags unless asked.
+
+## Things that must stay correct
+
+- Every member of a room sees the **same card order**: shuffle once with a seed stored on the room.
+- `swipe` has a unique constraint on `(room_id, member_id, dish_id)`; a duplicate swipe is idempotent, not an error.
+- Match check runs in the same transaction as the like, and a room can match **at most once** (guard on `room.status = OPEN`, use a conditional update or row lock). This is the core concurrency story of the project — cover it with an integration test that fires concurrent likes.
+
+## Working style
+
+- Small, reviewable steps. If a task looks bigger than ~half a day, propose splitting it first.
+- When a decision isn't covered by SPEC, pick the simplest option, note it in a short ADR under `docs/adr/`, and mention it in your summary.
+- Don't invent dish data or image URLs pretending they're real; use clearly marked placeholders until real assets exist.

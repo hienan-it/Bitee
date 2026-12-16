@@ -1,0 +1,99 @@
+# Bitee — MVP Spec
+
+Source of truth for scope. The planning doc ("Bitee - Kế hoạch dự án") is the original; this file is the engineering version of it.
+
+## 1. Product
+
+Helps one person or a group of 2–6 decide what to eat in under 2 minutes by swiping Vietnamese dish cards.
+
+Core loop:
+1. Create a room and share the invite link — or play solo.
+2. Everyone swipes the same deck: right = like, left = skip.
+3. The first dish liked by **all** members is the Match, shown to everyone at once.
+4. If the deck runs out with no Match, show the top 3 most-liked dishes.
+
+### In MVP
+- ~100 Vietnamese dishes with image and tags (region, soup/dry, spicy, price level, meal)
+- Solo swipe with tag filters
+- Group room via invite link, realtime swiping, Match
+- Fallback result: top 3 most-liked
+- Join with a temporary display name, no sign-up
+
+### Not in MVP
+Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), nearby restaurants, PWA/native app.
+
+## 2. Data model
+
+Five tables. No user table — members join with a display name.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `dish` | id, name, description, image_url, region, price_level, is_active | Seeded by Flyway migration (`R__` or `V` data script) |
+| `tag` | id, name, type (`MEAL`, `TASTE`, `STYLE`) | |
+| `dish_tag` | dish_id, tag_id | PK (dish_id, tag_id) |
+| `room` | id, code, status (`OPEN`, `MATCHED`, `EXHAUSTED`, `EXPIRED`), filters (jsonb), shuffle_seed, matched_dish_id, created_at, expires_at | `code`: 6-char URL-safe, unique. Expires ~2h after creation |
+| `room_member` | id, room_id, display_name, session_token, joined_at, finished_at | `session_token` stored client-side to rejoin; send as `X-Member-Token` header |
+| `swipe` | id, room_id, member_id, dish_id, liked, created_at | **Unique (room_id, member_id, dish_id)** |
+
+Suggested enums for `dish.region`: `NORTH`, `CENTRAL`, `SOUTH`, `NATIONWIDE`. `price_level`: 1–3.
+
+Solo mode reuses the same model: a solo session is a room with one member (simplest path; no separate code).
+
+## 3. Room deck & ordering
+
+- Deck = active dishes matching `room.filters`, ordered by id, then shuffled with `new Random(room.shuffle_seed)`. Same seed → same order for every member.
+- The deck is computed when the room is created and members fetch it once (`GET /rooms/{code}/deck`). Filters can't change after creation.
+- Cap the deck at ~40 cards per room so sessions stay short.
+
+## 4. Match logic
+
+On a like (`POST /rooms/{code}/swipes`, `liked=true`), in one transaction:
+1. Insert swipe; on unique-constraint conflict treat as already recorded (idempotent).
+2. Count likes for `(room, dish)` and members in the room.
+3. If `likes == members` → `UPDATE room SET status='MATCHED', matched_dish_id=? WHERE id=? AND status='OPEN'`. Only if 1 row updated, publish `MATCH` after commit (`@TransactionalEventListener(phase = AFTER_COMMIT)`).
+
+When every member has swiped the whole deck with no Match → status `EXHAUSTED`, publish `RESULT` with top 3 dishes by like count (ties: earliest first-like).
+
+Members who join after swiping has started: allowed only while nobody has finished the deck; they swipe from card 1. (Revisit if it feels wrong in testing.)
+
+A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
+
+## 5. API (REST, `/api/v1`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/dishes?tags=...&region=...` | List dishes (solo browsing / debug) |
+| GET | `/tags` | Tags grouped by type, for filter UI |
+| POST | `/rooms` | Body `{ displayName, filters, solo }` → `{ code, memberToken, ... }` |
+| POST | `/rooms/{code}/members` | Body `{ displayName }` → `{ memberToken }` |
+| GET | `/rooms/{code}` | Room state: status, members + progress, match/result |
+| GET | `/rooms/{code}/deck` | Ordered dish cards |
+| POST | `/rooms/{code}/swipes` | Body `{ dishId, liked }`; header `X-Member-Token` |
+
+## 6. WebSocket
+
+STOMP over `/ws` (SockJS not required). Subscribe `/topic/rooms/{code}`. Server → client events, all shaped `{ type, payload }`:
+
+| type | payload |
+|---|---|
+| `MEMBER_JOINED` | member { id, displayName } |
+| `PROGRESS` | { memberId, swipedCount, deckSize } |
+| `MATCH` | dish |
+| `RESULT` | top3 dishes with like counts |
+| `EXPIRED` | — |
+
+Clients send swipes over REST, not STOMP — simpler to test and retry. On reconnect, the client refetches `GET /rooms/{code}`.
+
+## 7. Non-functional
+
+- Mobile-first UI; must work in mobile browsers (no app/PWA in MVP).
+- Basic rate limit on room creation and swipes (per IP), e.g. Bucket4j or a simple in-memory limiter.
+- Actuator `/actuator/health` exposed for the deploy health check; structured JSON logs in prod.
+
+## 8. Open decisions
+
+| Question | Default until decided |
+|---|---|
+| Dish images: own photos, Unsplash, or AI-generated? | Placeholder image per dish; `image_url` points to `/images/placeholder-{slug}.jpg` |
+| Host: Hetzner or a Vietnamese VPS? | Deploy pipeline targets a generic Ubuntu VPS over SSH; host-agnostic |
+| Object storage (R2/S3) for images | Not in Phase 0–1; serve static images from Nginx first |
