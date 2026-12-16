@@ -44,4 +44,6 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
 - [ ] **P3-5 Release `v1.0.0`** — short demo video, README screenshots, link in CV.
 
 ## After MVP
-Login + history, AI suggestions from free text, nearby restaurants, PWA.
+Login + history, AI suggestions from free text, PWA.
+
+- **Explore nearby restaurants** — on a dish card (or the Match/result screen), an "Explore" option that uses the user's current location (geolocation API) to show a list of nearby restaurants serving that dish, each with a rating. Needs a restaurant data source (e.g. Google Places API) and a `restaurant`/`dish_restaurant` data model; out of scope for MVP since it adds an external dependency and location permissions.

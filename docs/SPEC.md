@@ -20,7 +20,9 @@ Core loop:
 - Join with a temporary display name, no sign-up
 
 ### Not in MVP
-Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), nearby restaurants, PWA/native app.
+Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), PWA/native app.
+
+"Explore nearby restaurants" (location-based list of restaurants serving the swiped dish, with ratings) is also out of MVP — see `docs/ROADMAP.md` "After MVP" for details.
 
 ## 2. Data model
 
