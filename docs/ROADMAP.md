@@ -7,7 +7,7 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
 
 - [x] **P0-1 Monorepo skeleton** — `backend/` (Spring Initializr: Web, JPA, WebSocket, Flyway, Actuator, Validation, PostgreSQL, Testcontainers), `frontend/` (Vite React TS + Tailwind), `.gitignore`, `.editorconfig`, English README with stack + how to run.
   Done when: both apps start locally; README run instructions work from a clean clone.
-- [ ] **P0-2 Local Docker Compose** — `docker-compose.yml` with Postgres 16; backend connects via env vars; Flyway `V1__init.sql` creates all tables from SPEC §2.
+- [x] **P0-2 Local Docker Compose** — `docker-compose.yml` with Postgres 16; backend connects via env vars; Flyway `V1__init.sql` creates all tables from SPEC §2.
   Done when: `docker compose up -d postgres && ./mvnw spring-boot:run` boots with `ddl-auto=validate` and `/actuator/health` is UP.
 - [ ] **P0-3 Integration-test base** — abstract Testcontainers test class; one test proving migrations apply.
   Done when: `./mvnw verify` green.
