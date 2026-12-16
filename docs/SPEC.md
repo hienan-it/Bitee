@@ -4,20 +4,24 @@ Source of truth for scope. The planning doc ("Bitee - Kế hoạch dự án") is
 
 ## 1. Product
 
-Helps one person or a group of 2–6 decide what to eat in under 2 minutes by swiping Vietnamese dish cards.
+Helps one person (and later, a group of 2–6) decide what to eat in under 2 minutes by swiping Vietnamese dish cards.
+
+**v1.0.0 launch ships solo only.** Group rooms (invite link, multiple real-time members) are designed below (data model, API, WebSocket) but are built and released as a fast-follow right after launch, not before it — see `docs/ROADMAP.md`.
 
 Core loop:
-1. Create a room and share the invite link — or play solo.
-2. Everyone swipes the same deck: right = like, left = skip.
-3. The first dish liked by **all** members is the Match, shown to everyone at once.
+1. Play solo, or — once group rooms ship post-launch — create a room and share the invite link.
+2. Everyone in the room swipes the same deck: right = like, left = skip. (Solo = a room with one member.)
+3. The first dish liked by **all** members is the Match, shown at once. For solo, this means your first right-swipe ends the session with that dish.
 4. If the deck runs out with no Match, show the top 3 most-liked dishes.
 
-### In MVP
+### In MVP (v1.0.0, solo)
 - ~100 Vietnamese dishes with image and tags (region, soup/dry, spicy, price level, meal)
 - Solo swipe with tag filters
-- Group room via invite link, realtime swiping, Match
-- Fallback result: top 3 most-liked
-- Join with a temporary display name, no sign-up
+- Match on first like / fallback result: top 3 most-liked if the deck runs out
+- No sign-up
+
+### Launching after v1.0.0 (not blocking launch)
+- Group rooms — invite link, join with a temporary display name, member token, realtime WebSocket updates across members, concurrency test on simultaneous likes. Already designed in §2–§6 below; see `docs/ROADMAP.md` Phase 3.
 
 ### Not in MVP
 Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), PWA/native app.

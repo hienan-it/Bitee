@@ -1,6 +1,6 @@
 # Bitee — Roadmap
 
-~5–6 h/week → MVP in ~10 weeks. Every phase ends with a build **running on the server**, not just locally.
+~5–6 h/week → v1.0.0 (solo) launch in ~6 weeks; group rooms ship as a fast-follow (v1.1.0) afterward, not before launch. Every phase ends with a build **running on the server**, not just locally.
 Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" holds, and keep this file in sync.
 
 ## Phase 0 — Foundation (weeks 1–2)
@@ -26,22 +26,26 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
 - [ ] **P1-4 Filter + result screens** — tag filter before starting; result screen (match or top 3).
 - [ ] **P1-5 Release `v0.1.0`** on the server.
 
-## Phase 2 — Realtime group rooms (weeks 5–7)
+## Phase 2 — Polish & launch (weeks 5–6)
 
-- [ ] **P2-1 Create/join room** — invite link `/r/{code}`, join with display name, member token in localStorage.
-- [ ] **P2-2 WebSocket** — STOMP config, events from SPEC §6, frontend subscription + reconnect refetch.
-- [ ] **P2-3 Match logic** — per SPEC §4, publish after commit.
-- [ ] **P2-4 Concurrency test** — Testcontainers test: N members like the same dish concurrently → exactly one MATCH, room matched once, no duplicate swipes.
-- [ ] **P2-5 Fallback + expiry** — top 3 on exhaust, scheduled expiry job.
-- [ ] **P2-6 Release `v0.2.0`** — try with roommates and coworkers; log feedback in `docs/feedback.md`.
+Solo-only launch. Group rooms are deferred to Phase 3, below — don't block this phase on them.
 
-## Phase 3 — Polish & launch (weeks 8–10)
+- [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first).
+- [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states.
+- [ ] **P2-3 Ops** — rate limiting, JSON logs, health check wired to deploy.
+- [ ] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only.
 
-- [ ] **P3-1 Full ~100 dishes** with real images (resolve image decision first).
-- [ ] **P3-2 Mobile polish** — test on real phones, loading/empty/error states.
-- [ ] **P3-3 Ops** — rate limiting, JSON logs, health check wired to deploy.
-- [ ] **P3-4 Tech blog post** (English) — e.g. designing realtime rooms with Spring WebSocket.
-- [ ] **P3-5 Release `v1.0.0`** — short demo video, README screenshots, link in CV.
+## Phase 3 — Realtime group rooms (post-launch, weeks 7–9)
+
+Fast-follow after v1.0.0. This is the concurrency/realtime story — the core technical highlight of the project — so take the extra time to do it well and test it thoroughly.
+
+- [ ] **P3-1 Create/join room** — invite link `/r/{code}`, join with display name, member token in localStorage.
+- [ ] **P3-2 WebSocket** — STOMP config, events from SPEC §6, frontend subscription + reconnect refetch.
+- [ ] **P3-3 Match logic across members** — per SPEC §4, publish after commit.
+- [ ] **P3-4 Concurrency test** — Testcontainers test: N members like the same dish concurrently → exactly one MATCH, room matched once, no duplicate swipes.
+- [ ] **P3-5 Fallback + expiry** — top 3 on exhaust, scheduled expiry job.
+- [ ] **P3-6 Tech blog post** (English) — e.g. designing realtime rooms with Spring WebSocket.
+- [ ] **P3-7 Release `v1.1.0`** — try with roommates and coworkers; log feedback in `docs/feedback.md`.
 
 ## After MVP
 Login + history, AI suggestions from free text, PWA.
