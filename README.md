@@ -1,6 +1,6 @@
 # Bitee
 
-Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards solo or with a group (2-6 people) over a shared invite link; the first dish everyone likes is a **Match**.
+Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Launches solo-first; group rooms (2-6 people over a shared invite link) ship as a fast-follow after v1.0.0 — see `docs/ROADMAP.md`.
 
 Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, and [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list.
 
@@ -17,12 +17,15 @@ Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for co
 
 - Java 21 JDK
 - Node.js 22+
-- Docker (for the local Postgres instance, see `docker-compose.yml` once added in Phase 0)
+- Docker (for the local Postgres instance)
 
 ## Running locally
 
 ```bash
-# Backend (API on :8080) - requires PostgreSQL running, see docker-compose.yml
+# Database
+docker compose up -d postgres
+
+# Backend (API on :8080, applies Flyway migrations on boot)
 cd backend
 ./mvnw spring-boot:run
 
@@ -41,5 +44,3 @@ npm run lint
 npm run test
 npm run build
 ```
-
-> Docker Compose for local PostgreSQL and the Flyway schema migration are added in the next roadmap task (P0-2). Until then, the backend compiles but fails to start without a configured datasource.
