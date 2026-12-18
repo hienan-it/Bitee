@@ -1,0 +1,12 @@
+# Used by images built with the repository root as context (frontend/Dockerfile).
+# Keep the context small: only frontend/ and infra/nginx.conf are needed.
+.git
+.github
+**/node_modules
+**/dist
+**/coverage
+backend/
+docs/
+*.md
+**/.env
+**/.env.*

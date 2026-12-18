@@ -1,0 +1,56 @@
+# Production stack: Postgres + Spring Boot API + Nginx (SPA + reverse proxy).
+#
+# Local, building images from source:
+#   cp infra/.env.example infra/.env   # then set POSTGRES_PASSWORD
+#   docker compose -f infra/docker-compose.prod.yml up --build
+#
+# On the server (P0-6), BACKEND_IMAGE / FRONTEND_IMAGE point at GHCR tags and the stack is
+# started with `docker compose pull && docker compose up -d` (no build).
+
+name: bitee
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bitee}
+      POSTGRES_USER: ${POSTGRES_USER:-bitee}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # No published port: only reachable from the backend on the compose network.
+
+  backend:
+    image: ${BACKEND_IMAGE:-bitee-backend:local}
+    build:
+      context: ../backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-bitee}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bitee}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # No published port: traffic comes through Nginx.
+
+  nginx:
+    image: ${FRONTEND_IMAGE:-bitee-frontend:local}
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
