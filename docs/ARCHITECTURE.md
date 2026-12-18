@@ -25,9 +25,9 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Frontend | React + TypeScript + Vite, Tailwind CSS v4 | ✅ scaffolded |
 | Frontend (to add) | TanStack Query, `@stomp/stompjs`, `motion` | 🛠 Phase 1 / Phase 3 |
 | Tests | JUnit 5, Testcontainers, MockMvc · Vitest + Testing Library (jsdom) · oxlint | ✅ wired, minimal tests |
-| Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | 🛠 Phase 0 (P0-4…P0-6) |
+| Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | ✅ images + prod compose (P0-4) · 🛠 CI/CD (P0-5, P0-6) |
 
-Why Spring Boot 4 and not 3: see [ADR 001](./adr/001-spring-boot-4.md).
+Why Spring Boot 4 and not 3: see [ADR 001](./adr/001-spring-boot-4.md). Production image layout: see [ADR 002](./adr/002-production-images.md).
 
 ## 3. Repository layout
 
@@ -40,7 +40,7 @@ bitee/
 │   │   └── db/migration/V1__init.sql
 │   └── src/test/java/.../bitee/     Testcontainers config + context-load test
 ├── frontend/                        React + Vite app (App.tsx placeholder screen)
-├── infra/                           🛠 docker-compose.prod.yml, nginx.conf, deploy scripts
+├── infra/                           docker-compose.prod.yml, nginx.conf, .env.example (🛠 deploy scripts)
 ├── docs/                            SPEC, ROADMAP, ARCHITECTURE, ADRs, release notes
 ├── docker-compose.yml               local Postgres 16 on host port 5434
 └── README.md

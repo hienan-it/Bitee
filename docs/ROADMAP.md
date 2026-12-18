@@ -11,7 +11,7 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
   Done when: `docker compose up -d postgres && ./mvnw spring-boot:run` boots with `ddl-auto=validate` and `/actuator/health` is UP.
 - [x] **P0-3 Integration-test base** — abstract Testcontainers test class; one test proving migrations apply.
   Done when: `./mvnw verify` green.
-- [ ] **P0-4 Prod images** — multi-stage Dockerfiles for backend and frontend (frontend served by Nginx, which also reverse-proxies `/api` and `/ws`); `infra/docker-compose.prod.yml`.
+- [x] **P0-4 Prod images** — multi-stage Dockerfiles for backend and frontend (frontend served by Nginx, which also reverse-proxies `/api` and `/ws`); `infra/docker-compose.prod.yml`.
   Done when: `docker compose -f infra/docker-compose.prod.yml up` serves the app on :80 locally.
 - [ ] **P0-5 CI** — GitHub Actions: on PR/push run backend `verify` + frontend lint/test/build.
 - [ ] **P0-6 CD** — on tag `v*`: build & push images to GHCR, SSH to VPS, `docker compose pull && up -d`, poll health check. Secrets listed in README.

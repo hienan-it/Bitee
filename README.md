@@ -17,7 +17,7 @@ Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for co
 
 - Java 21 JDK
 - Node.js 22+
-- Docker (for the local Postgres instance)
+- Docker with Compose v2 (local Postgres, integration tests, production stack)
 
 ## Running locally
 
@@ -44,3 +44,17 @@ npm run lint
 npm run test
 npm run build
 ```
+
+## Running the production stack locally
+
+Builds both images from source and serves the whole app (SPA + `/api` + `/ws`) through Nginx on port 80. Postgres and the backend are not exposed directly.
+
+```bash
+cp infra/.env.example infra/.env      # then set POSTGRES_PASSWORD
+docker compose -f infra/docker-compose.prod.yml up --build -d --wait
+
+curl http://localhost/actuator/health # {"status":"UP",...}
+docker compose -f infra/docker-compose.prod.yml down
+```
+
+Set `HTTP_PORT` in `infra/.env` if port 80 is taken. See [ADR 002](./docs/adr/002-production-images.md) for the image layout.
