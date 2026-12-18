@@ -12,7 +12,7 @@ Read these before starting any task:
 |---|---|
 | Backend | Java 21, Spring Boot 4.x, Maven, Spring Web, Spring Data JPA, Spring WebSocket (STOMP), Flyway, Actuator |
 | Database | PostgreSQL 16 |
-| Frontend | React 18 + TypeScript + Vite, Tailwind CSS, TanStack Query, `@stomp/stompjs`, `motion` (swipe gestures) |
+| Frontend | React 19 + TypeScript + Vite, Tailwind CSS, TanStack Query, `@stomp/stompjs`, `motion` (swipe gestures) |
 | Tests | JUnit 5, Testcontainers (Postgres), MockMvc; Vitest + Testing Library on the frontend |
 | Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH |
 

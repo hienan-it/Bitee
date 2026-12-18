@@ -237,7 +237,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Concern | Approach | Status |
 |---|---|---|
 | Schema | Flyway only, `V{n}__desc.sql`, never edit an applied migration; Hibernate `validate` | ✅ |
-| Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base / 🛠 P0-3 |
+| Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base (`AbstractIntegrationTest`, `MigrationsTest`) |
 | Frontend checks | `npm run lint` (oxlint), `npm run test` (Vitest), `npm run build` (tsc + Vite) | ✅ |
 | CI | GitHub Actions on PR/push: backend verify + frontend lint/test/build | 🛠 P0-5 |
 | CD | Tag `v*` on `main` → images to GHCR → SSH to VPS → `compose pull && up -d` → poll health | 🛠 P0-6 |
