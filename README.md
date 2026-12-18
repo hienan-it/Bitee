@@ -2,7 +2,7 @@
 
 Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Launches solo-first; group rooms (2-6 people over a shared invite link) ship as a fast-follow after v1.0.0 — see `docs/ROADMAP.md`.
 
-Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, and [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list.
+Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list, [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the project overview and architecture, and [`docs/releases/v0.0.0.md`](./docs/releases/v0.0.0.md) for the current milestone's progress and plan.
 
 ## Stack
 
