@@ -1,5 +1,7 @@
 # Bitee
 
+[![CI](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml/badge.svg)](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml)
+
 Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Launches solo-first; group rooms (2-6 people over a shared invite link) ship as a fast-follow after v1.0.0 — see `docs/ROADMAP.md`.
 
 Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list, [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the project overview and architecture, and [`docs/releases/v0.0.0.md`](./docs/releases/v0.0.0.md) for the current milestone's progress and plan.
@@ -58,3 +60,13 @@ docker compose -f infra/docker-compose.prod.yml down
 ```
 
 Set `HTTP_PORT` in `infra/.env` if port 80 is taken. See [ADR 002](./docs/adr/002-production-images.md) for the image layout.
+
+## Continuous integration
+
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every pull request and every push to `main`:
+
+| Job | What it runs |
+|---|---|
+| Backend | `./mvnw verify` (unit + Testcontainers integration tests) on Temurin 21 |
+| Frontend | `npm ci`, `npm run lint`, `npm run test`, `npm run build` on Node 22 |
+| Docker images | `docker compose -f infra/docker-compose.prod.yml build` (build only, nothing is pushed) |
