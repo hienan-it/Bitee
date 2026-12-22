@@ -12,7 +12,7 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Goal | Help one person (later a group of 2–6) pick a dish in under 2 minutes |
 | Core loop | Swipe right = like, left = skip. Solo: first like is the Match. Group: first dish liked by **every** member is the Match. Deck runs out → top 3 most-liked |
 | Users | Anonymous — no sign-up, no user table. Members are identified by a per-room session token |
-| Launch scope | `v1.0.0` = solo only. Group rooms (realtime) = `v1.1.0` fast-follow |
+| Launch scope | `v1.0.0` = solo only. Group rooms (realtime) = `v1.1.0` fast-follow. Figma design applied = `v1.2.0` |
 | Nature | Personal side project & portfolio piece: code quality, tests and docs matter as much as features |
 | Languages | Code, docs, commits in English; UI copy in Vietnamese |
 
@@ -232,6 +232,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 - Function components + hooks; server state in TanStack Query; no global store unless needed.
 - API calls live in `frontend/src/api/`; swipe gestures with `motion`; STOMP client with `@stomp/stompjs` (group rooms only).
 - Mobile-first: design at 375 px width first.
+- Visual design: plain and functional (Tailwind defaults) through `v1.1.0`; the owner-approved Figma design is applied in `v1.2.0` via Tailwind theme tokens and shared components (ROADMAP Phase 4).
 - Planned screens: Home/filters → Swipe deck → Result (Match or top 3). Group: invite link `/r/{code}` → join with display name (member token in `localStorage`).
 
 ## 8. Quality, delivery & operations

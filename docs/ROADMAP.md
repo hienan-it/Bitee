@@ -1,6 +1,6 @@
 # Bitee — Roadmap
 
-~5–6 h/week → v1.0.0 (solo) launch in ~6 weeks; group rooms ship as a fast-follow (v1.1.0) afterward, not before launch. Every phase ends with a build **running on the server**, not just locally.
+~5–6 h/week → v1.0.0 (solo) launch in ~6 weeks; group rooms ship as a fast-follow (v1.1.0) afterward, not before launch; the owner-approved Figma design is applied to every screen in v1.2.0. Every phase ends with a build **running on the server**, not just locally.
 Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" holds, and keep this file in sync.
 
 ## Phase 0 — Foundation (weeks 1–2)
@@ -46,6 +46,21 @@ Fast-follow after v1.0.0. This is the concurrency/realtime story — the core te
 - [ ] **P3-5 Fallback + expiry** — top 3 on exhaust, scheduled expiry job.
 - [ ] **P3-6 Tech blog post** (English) — e.g. designing realtime rooms with Spring WebSocket.
 - [ ] **P3-7 Release `v1.1.0`** — try with roommates and coworkers; log feedback in `docs/feedback.md`.
+
+## Phase 4 — Apply the Figma design (after v1.1.0, ~weeks 10–13)
+
+Until this phase the UI stays **plain and functional**: Tailwind defaults, clear layout, usable at 375px, no invented visual identity (colors, illustrations, branding). Phase 4 replaces it with the design the owner reviews and approves in Figma, for solo and group screens at once. Logic, API and data do not change here; only presentation.
+
+**Gate:** Phase 4 starts only when P4-1 is done. If the design is late, it does not block anything before it.
+
+- [ ] **P4-1 Approved design handed over** *(owner)* — Figma file with every screen at 375px (filter, swipe deck, match, top-3 result, create/join room, waiting/progress, loading/empty/error states), plus variables for colors, type, spacing, radii. Record the file and frame links in `docs/DESIGN.md`.
+  Done when: owner marks the design approved in `docs/DESIGN.md`.
+- [ ] **P4-2 Design tokens** — map Figma variables to the Tailwind theme (`@theme` in `frontend/src/index.css`): colors, fonts, type scale, spacing, radii, shadows. No hard-coded hex values in components.
+- [ ] **P4-3 Shared components** — button, tag chip, dish card, header, dialog/sheet built from the tokens, with Vitest + Testing Library tests for behaviour (not pixels).
+- [ ] **P4-4 Solo screens** — filter, swipe deck, match and top-3 result per the design, including gestures and transitions shown in Figma.
+- [ ] **P4-5 Group-room screens** — create/join, waiting room with member progress, match/result, expired room.
+- [ ] **P4-6 Visual QA** — compare each screen with its Figma frame on real phones (375px and one larger size); accessibility pass (contrast, touch targets ≥ 44px, focus states). Design questions go back to the owner, not guessed.
+- [ ] **P4-7 Release `v1.2.0`** — refresh README screenshots and the demo video with the new design.
 
 ## After MVP
 Login + history, AI suggestions from free text, PWA.

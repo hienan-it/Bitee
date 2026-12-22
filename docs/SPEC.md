@@ -22,6 +22,7 @@ Core loop:
 
 ### Launching after v1.0.0 (not blocking launch)
 - Group rooms — invite link, join with a temporary display name, member token, realtime WebSocket updates across members, concurrency test on simultaneous likes. Already designed in §2–§6 below; see `docs/ROADMAP.md` Phase 3.
+- Visual design (v1.2.0) — the owner-approved Figma design applied to every screen, solo and group. Until then the UI is plain and functional. See `docs/ROADMAP.md` Phase 4.
 
 ### Not in MVP
 Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), PWA/native app.
@@ -103,3 +104,4 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 | Dish images: own photos, Unsplash, or AI-generated? | Placeholder image per dish; `image_url` points to `/images/placeholder-{slug}.jpg` |
 | Host: Hetzner or a Vietnamese VPS? | Deploy pipeline targets a generic Ubuntu VPS over SSH; host-agnostic |
 | Object storage (R2/S3) for images | Not in Phase 0–1; serve static images from Nginx first |
+| Visual design (colors, type, components, screens) | Owner designs and approves it in Figma; applied in v1.2.0 (ROADMAP Phase 4). Until then: plain, functional UI with Tailwind defaults |

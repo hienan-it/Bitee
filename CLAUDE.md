@@ -52,7 +52,7 @@ Run the relevant test and build commands before calling a task done.
 - REST under `/api/v1`. WebSocket endpoint `/ws`, topics `/topic/rooms/{code}`. Error body: `{ "code": "ROOM_NOT_FOUND", "message": "..." }` via one `@RestControllerAdvice`.
 - Constructor injection only; `@Transactional` on service methods, not controllers.
 - Times in UTC (`Instant` / `timestamptz`).
-- Frontend: function components + hooks, server state in TanStack Query, no global store unless needed. API calls live in `frontend/src/api/`. UI is **mobile-first** (design at 375px width first).
+- Frontend: function components + hooks, server state in TanStack Query, no global store unless needed. API calls live in `frontend/src/api/`. UI is **mobile-first** (design at 375px width first). Visual design comes only from the owner-approved Figma (ROADMAP Phase 4, links in `docs/DESIGN.md`); before that keep the UI plain and functional and don't invent a visual identity.
 - Code, comments, commits, README in **English**. UI copy in **Vietnamese**.
 - Commits: Conventional Commits (`feat(room): ...`, `fix(swipe): ...`). One task from ROADMAP ≈ one or a few commits.
 - Releases: tag `vX.Y.Z` on `main` triggers deploy. Do not tag or push tags unless asked.
