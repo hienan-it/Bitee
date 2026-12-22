@@ -102,6 +102,7 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 | Question | Default until decided |
 |---|---|
 | Dish images: own photos, Unsplash, or AI-generated? | Placeholder image per dish; `image_url` points to `/images/placeholder-{slug}.jpg` |
-| Host: Hetzner or a Vietnamese VPS? | Deploy pipeline targets a generic Ubuntu VPS over SSH; host-agnostic |
+| Host | **Decided: Contabo VPS** (Ubuntu). The pipeline stays host-agnostic: any Ubuntu + Docker server reachable over SSH works (`docs/DEPLOY.md`) |
+| Domain | None yet: served over HTTP on the server IP. HTTPS once a domain is bought |
 | Object storage (R2/S3) for images | Not in Phase 0–1; serve static images from Nginx first |
 | Visual design (colors, type, components, screens) | Owner designs and approves it in Figma; applied in v1.2.0 (ROADMAP Phase 4). Until then: plain, functional UI with Tailwind defaults |

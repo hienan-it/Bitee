@@ -1,0 +1,106 @@
+name: Deploy
+
+# A release tag (vX.Y.Z on a version/* branch) builds both images, pushes them to GHCR
+# and updates the server. "Run workflow" with an existing tag redeploys it without
+# rebuilding (rollback). Setup and secrets: docs/DEPLOY.md.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to (re)deploy, e.g. v0.0.1'
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+# Never run two deploys at once, and never cancel one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+
+jobs:
+  build:
+    name: Build and push images
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check tag format
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release tag: $TAG"; exit 1; }
+
+      - uses: actions/checkout@v5
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          source_label="org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
+          docker build --label "$source_label" -t "$prefix/bitee-backend:$TAG" backend
+          docker build --label "$source_label" -t "$prefix/bitee-frontend:$TAG" -f frontend/Dockerfile .
+          docker push "$prefix/bitee-backend:$TAG"
+          docker push "$prefix/bitee-frontend:$TAG"
+
+  deploy:
+    name: Deploy to server
+    needs: build
+    # Runs after a successful build, or alone for a manual redeploy (build skipped).
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+    steps:
+      - name: Check tag format
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a release tag: $TAG"; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf 'Host target\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n' \
+            "${{ secrets.DEPLOY_HOST }}" "${{ secrets.DEPLOY_USER }}" "$SSH_PORT" > ~/.ssh/config
+
+      - name: Copy compose file and deploy script
+        run: |
+          ssh target 'mkdir -p ~/bitee'
+          scp infra/docker-compose.prod.yml infra/deploy.sh target:bitee/
+          ssh target 'chmod +x ~/bitee/deploy.sh'
+
+      - name: Pull and start the stack
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          # The job token goes over stdin so the server can pull private GHCR images.
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh target "~/bitee/deploy.sh '$TAG' '$prefix' '${{ github.actor }}'"
+
+      - name: Health check from outside
+        run: |
+          url="http://${{ secrets.DEPLOY_HOST }}/actuator/health"
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 5 "$url" | grep -q '"status":"UP"'; then
+              echo "Healthy: $url"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check failed: $url"; exit 1
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

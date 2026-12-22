@@ -4,8 +4,9 @@
 #   cp infra/.env.example infra/.env   # then set POSTGRES_PASSWORD
 #   docker compose -f infra/docker-compose.prod.yml up --build
 #
-# On the server (P0-6), BACKEND_IMAGE / FRONTEND_IMAGE point at GHCR tags and the stack is
-# started with `docker compose pull && docker compose up -d` (no build).
+# On the server this file is copied to ~/bitee by the Deploy workflow; infra/deploy.sh sets
+# BACKEND_IMAGE / FRONTEND_IMAGE in ~/bitee/.env to the GHCR tag and runs pull + up (no build).
+# See docs/DEPLOY.md.
 
 name: bitee
 

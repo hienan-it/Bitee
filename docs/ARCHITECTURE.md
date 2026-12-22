@@ -40,7 +40,7 @@ bitee/
 │   │   └── db/migration/V1__init.sql
 │   └── src/test/java/.../bitee/     Testcontainers config + context-load test
 ├── frontend/                        React + Vite app (App.tsx placeholder screen)
-├── infra/                           docker-compose.prod.yml, nginx.conf, .env.example (🛠 deploy scripts)
+├── infra/                           docker-compose.prod.yml, nginx.conf, deploy.sh, .env.example
 ├── docs/                            SPEC, ROADMAP, ARCHITECTURE, WORKFLOW, DESIGN, ADRs, releases/
 ├── docker-compose.yml               local Postgres 16 on host port 5434
 └── README.md
@@ -243,7 +243,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base (`AbstractIntegrationTest`, `MigrationsTest`) |
 | Frontend checks | `npm run lint` (oxlint), `npm run test` (Vitest), `npm run build` (tsc + Vite) | ✅ |
 | CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker image build | ✅ `.github/workflows/ci.yml` |
-| CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `compose pull && up -d` → poll health | 🛠 P0-6 (`v0.0.1`) |
+| CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `infra/deploy.sh` (pull + `up --wait`) → health check from outside; manual redeploy/rollback by tag | 🛠 `deploy.yml` written, first deploy pending (P0-6, `v0.0.1`) · [DEPLOY](./DEPLOY.md) |
 | Health | `/actuator/health` (only endpoint exposed) | ✅ |
 | Abuse | Per-IP rate limit on room creation and swipes | 🛠 P2-3 |
 | Logs | Structured JSON logs in prod | 🛠 P2-3 |
@@ -255,6 +255,6 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Spring Boot version | 4.x (Initializr no longer serves 3.x) | ADR 001 |
 | Group rooms timing | After `v1.0.0` (Phase 3) | ROADMAP |
 | Dish images | Placeholders `/images/placeholder-{slug}.jpg` until decided | SPEC §8 |
-| Hosting | Generic Ubuntu VPS over SSH (Hetzner vs VN VPS undecided) | SPEC §8 |
+| Hosting | Contabo VPS (Ubuntu) over SSH; HTTP on the IP until a domain exists | SPEC §8, DEPLOY |
 | Object storage | Not before Phase 2; Nginx serves static images | SPEC §8 |
 | Late joiners | Allowed until someone finishes the deck; start from card 1 | SPEC §4 |

@@ -61,6 +61,10 @@ docker compose -f infra/docker-compose.prod.yml down
 
 Set `HTTP_PORT` in `infra/.env` if port 80 is taken. See [ADR 002](./docs/adr/002-production-images.md) for the image layout.
 
+## Deploy
+
+A release tag `vX.Y.Z` on a `version/*` branch builds the images, pushes them to GHCR and deploys them to the VPS over SSH ([`deploy.yml`](./.github/workflows/deploy.yml)). Until there is a domain, the app is served over HTTP on the server IP. Server setup, the required repository secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, optional `DEPLOY_PORT`), releasing from a phone and rollback: [`docs/DEPLOY.md`](./docs/DEPLOY.md).
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every pull request and every push to `main` or a `version/**` branch:
