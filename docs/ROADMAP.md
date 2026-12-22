@@ -13,7 +13,7 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
   Done when: `./mvnw verify` green.
 - [x] **P0-4 Prod images** — multi-stage Dockerfiles for backend and frontend (frontend served by Nginx, which also reverse-proxies `/api` and `/ws`); `infra/docker-compose.prod.yml`.
   Done when: `docker compose -f infra/docker-compose.prod.yml up` serves the app on :80 locally.
-- [ ] **P0-5 CI** — GitHub Actions: on PR/push run backend `verify` + frontend lint/test/build.
+- [x] **P0-5 CI** — GitHub Actions: on PR/push run backend `verify` + frontend lint/test/build.
 - [ ] **P0-6 CD** — on tag `v*`: build & push images to GHCR, SSH to VPS, `docker compose pull && up -d`, poll health check. Secrets listed in README.
   Done when: tagging `v0.0.1` deploys and the health endpoint answers on the server. *(Needs VPS — can be done after P0-7 if the server isn't ready.)*
 - [ ] **P0-7 Seed first 30 dishes** — tags + 30 dishes as a Flyway data migration, placeholder images (SPEC §8).
