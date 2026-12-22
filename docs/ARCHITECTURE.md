@@ -27,7 +27,7 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Tests | JUnit 5, Testcontainers, MockMvc · Vitest + Testing Library (jsdom) · oxlint | ✅ wired, minimal tests |
 | Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | ✅ images + prod compose (P0-4), CI (P0-5) · 🛠 CD (P0-6) |
 
-Why Spring Boot 4 and not 3: see [ADR 001](./adr/001-spring-boot-4.md). Production image layout: see [ADR 002](./adr/002-production-images.md).
+Why Spring Boot 4 and not 3: see [ADR 001](./adr/001-spring-boot-4.md). Production image layout: see [ADR 002](./adr/002-production-images.md). Seed data conventions: see [ADR 003](./adr/003-seed-data.md).
 
 ## 3. Repository layout
 
@@ -167,6 +167,8 @@ erDiagram
 ```
 
 Enforced in SQL: `region ∈ {NORTH, CENTRAL, SOUTH, NATIONWIDE}`, `price_level 1–3`, `tag.type ∈ {MEAL, TASTE, STYLE}`, `room.status ∈ {OPEN, MATCHED, EXHAUSTED, EXPIRED}`, `UNIQUE (room_id, member_id, dish_id)` on `swipe`, indexes on `dish_tag(tag_id)`, `room_member(room_id)`, `swipe(room_id, dish_id)`.
+
+Seed data (`V2__seed_tags_and_dishes.sql`): 13 tags (4 `MEAL`, 4 `TASTE`, 5 `STYLE`, Vietnamese names) and 30 dishes across all regions, with placeholder images `/images/placeholder-{slug}.jpg` until P2-1.
 
 Solo mode is not a separate model: a solo session is a room with one member.
 

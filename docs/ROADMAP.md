@@ -16,7 +16,7 @@ Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" h
 - [x] **P0-5 CI** — GitHub Actions: on PR/push run backend `verify` + frontend lint/test/build.
 - [ ] **P0-6 CD** — on tag `v*`: build & push images to GHCR, SSH to VPS, `docker compose pull && up -d`, poll health check. Secrets listed in README.
   Done when: tagging `v0.0.1` deploys and the health endpoint answers on the server. *(Needs VPS — can be done after P0-7 if the server isn't ready.)*
-- [ ] **P0-7 Seed first 30 dishes** — tags + 30 dishes as a Flyway data migration, placeholder images (SPEC §8).
+- [x] **P0-7 Seed first 30 dishes** — tags + 30 dishes as a Flyway data migration, placeholder images (SPEC §8).
 
 ## Phase 1 — Solo swiping (weeks 3–4)
 
