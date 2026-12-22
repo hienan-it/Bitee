@@ -31,7 +31,7 @@ Google login, history, favourites, personalised suggestions, AI chat box ("trờ
 
 ## 2. Data model
 
-Five tables. No user table — members join with a display name.
+Six tables. No user table — members join with a display name.
 
 | Table | Columns | Notes |
 |---|---|---|

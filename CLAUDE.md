@@ -5,6 +5,8 @@ Tinder-style "what should we eat?" web app for Vietnamese dishes. Solo or group 
 Read these before starting any task:
 - `docs/SPEC.md` — product scope, data model, Match logic, API contract
 - `docs/ROADMAP.md` — phased task list. Work on the **first unchecked task** unless told otherwise, and tick it when done.
+- `docs/WORKFLOW.md` — branches, pull requests and release tags.
+- `docs/releases/vX.Y.Z.md` — progress and plan of the version in progress.
 
 ## Stack
 
@@ -55,7 +57,8 @@ Run the relevant test and build commands before calling a task done.
 - Frontend: function components + hooks, server state in TanStack Query, no global store unless needed. API calls live in `frontend/src/api/`. UI is **mobile-first** (design at 375px width first). Visual design comes only from the owner-approved Figma (ROADMAP Phase 4, links in `docs/DESIGN.md`); before that keep the UI plain and functional and don't invent a visual identity.
 - Code, comments, commits, README in **English**. UI copy in **Vietnamese**.
 - Commits: Conventional Commits (`feat(room): ...`, `fix(swipe): ...`). One task from ROADMAP ≈ one or a few commits.
-- Releases: tag `vX.Y.Z` on `main` triggers deploy. Do not tag or push tags unless asked.
+- Branches (see `docs/WORKFLOW.md`, ADR 004): `main` is frozen at 0.0.0. Each version lives on `version/X.Y.Z`, created from the previous version branch. Each ROADMAP task gets `feature/<task-id>` (e.g. `feature/P1-1`) from the current version branch and is merged back **through a pull request** once CI is green. Never commit to `main` or push directly to `version/*`.
+- Releases: when every task of a version is merged, tag the version branch tip `vX.Y.Z`; the tag triggers deploy. Do not tag or push tags unless asked.
 
 ## Things that must stay correct
 

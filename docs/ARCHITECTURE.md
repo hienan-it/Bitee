@@ -1,6 +1,6 @@
 # Bitee — Project Overview & Architecture
 
-One-page summary of what Bitee is, how it is built, and how the parts fit together. For product scope and the API contract see [`SPEC.md`](./SPEC.md); for the task list see [`ROADMAP.md`](./ROADMAP.md); for the current milestone see [`releases/v0.0.0.md`](./releases/v0.0.0.md).
+One-page summary of what Bitee is, how it is built, and how the parts fit together. For product scope and the API contract see [`SPEC.md`](./SPEC.md); for the task list see [`ROADMAP.md`](./ROADMAP.md); for branches and releases see [`WORKFLOW.md`](./WORKFLOW.md); for each version's progress see [`releases/`](./releases/).
 
 > **Status legend** used below: ✅ exists in the repo today · 🛠 planned (in ROADMAP) · ⏭ post-launch.
 
@@ -41,7 +41,7 @@ bitee/
 │   └── src/test/java/.../bitee/     Testcontainers config + context-load test
 ├── frontend/                        React + Vite app (App.tsx placeholder screen)
 ├── infra/                           docker-compose.prod.yml, nginx.conf, .env.example (🛠 deploy scripts)
-├── docs/                            SPEC, ROADMAP, ARCHITECTURE, ADRs, release notes
+├── docs/                            SPEC, ROADMAP, ARCHITECTURE, WORKFLOW, DESIGN, ADRs, releases/
 ├── docker-compose.yml               local Postgres 16 on host port 5434
 └── README.md
 ```
@@ -242,8 +242,8 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Schema | Flyway only, `V{n}__desc.sql`, never edit an applied migration; Hibernate `validate` | ✅ |
 | Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base (`AbstractIntegrationTest`, `MigrationsTest`) |
 | Frontend checks | `npm run lint` (oxlint), `npm run test` (Vitest), `npm run build` (tsc + Vite) | ✅ |
-| CI | GitHub Actions on PR and push to `main`: backend verify, frontend lint/test/build, Docker image build | ✅ `.github/workflows/ci.yml` |
-| CD | Tag `v*` on `main` → images to GHCR → SSH to VPS → `compose pull && up -d` → poll health | 🛠 P0-6 |
+| CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker image build | ✅ `.github/workflows/ci.yml` |
+| CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `compose pull && up -d` → poll health | 🛠 P0-6 (`v0.0.1`) |
 | Health | `/actuator/health` (only endpoint exposed) | ✅ |
 | Abuse | Per-IP rate limit on room creation and swipes | 🛠 P2-3 |
 | Logs | Structured JSON logs in prod | 🛠 P2-3 |
