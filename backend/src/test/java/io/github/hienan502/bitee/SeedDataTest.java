@@ -1,0 +1,86 @@
+package io.github.hienan502.bitee;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * Checks the seed migration (V2) produces a deck that is usable for the first release:
+ * enough dishes, every dish reachable through tag filters, and images clearly marked as
+ * placeholders until real assets exist (SPEC §8).
+ */
+class SeedDataTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void seedsThirtyActiveDishes() {
+        Integer active = jdbc.queryForObject(
+                "SELECT count(*) FROM dish WHERE is_active", Integer.class);
+
+        assertThat(active).isEqualTo(30);
+    }
+
+    @Test
+    void dishNamesAreUnique() {
+        Integer duplicates = jdbc.queryForObject("""
+                SELECT count(*) FROM (
+                    SELECT name FROM dish GROUP BY name HAVING count(*) > 1
+                ) d
+                """, Integer.class);
+
+        assertThat(duplicates).isZero();
+    }
+
+    @Test
+    void everyDishHasAtLeastOneTag() {
+        List<String> untagged = jdbc.queryForList("""
+                SELECT d.name FROM dish d
+                WHERE NOT EXISTS (SELECT 1 FROM dish_tag dt WHERE dt.dish_id = d.id)
+                """, String.class);
+
+        assertThat(untagged).isEmpty();
+    }
+
+    @Test
+    void everyTagIsUsedByAtLeastOneDish() {
+        List<String> unused = jdbc.queryForList("""
+                SELECT t.name FROM tag t
+                WHERE NOT EXISTS (SELECT 1 FROM dish_tag dt WHERE dt.tag_id = t.id)
+                """, String.class);
+
+        assertThat(unused).isEmpty();
+    }
+
+    @Test
+    void everyTagTypeHasTags() {
+        List<String> types = jdbc.queryForList(
+                "SELECT DISTINCT type FROM tag", String.class);
+
+        assertThat(types).containsExactlyInAnyOrder("MEAL", "TASTE", "STYLE");
+    }
+
+    @Test
+    void mainRegionsAreCovered() {
+        List<String> regions = jdbc.queryForList(
+                "SELECT DISTINCT region FROM dish", String.class);
+
+        assertThat(regions).contains("NORTH", "CENTRAL", "SOUTH");
+    }
+
+    @Test
+    void imagesAreMarkedAsPlaceholders() {
+        List<String> notPlaceholder = jdbc.queryForList("""
+                SELECT image_url FROM dish
+                WHERE image_url !~ '^/images/placeholder-[a-z0-9-]+\\.jpg$'
+                """, String.class);
+
+        assertThat(notPlaceholder).isEmpty();
+    }
+
+}
