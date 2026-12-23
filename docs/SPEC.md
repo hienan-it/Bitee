@@ -71,7 +71,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 |---|---|---|
 | GET | `/dishes?tags=...&region=...` | List dishes (solo browsing / debug) |
 | GET | `/tags` | Tags grouped by type, for filter UI |
-| POST | `/rooms` | Body `{ displayName, filters, solo }` → `{ code, memberToken, ... }` |
+| POST | `/rooms` | Body `{ displayName?, filters?: { tags, regions }, solo }` → 201 `{ code, memberId, memberToken, room }`. Only `solo=true` until Phase 3 |
 | POST | `/rooms/{code}/members` | Body `{ displayName }` → `{ memberToken }` |
 | GET | `/rooms/{code}` | Room state: status, members + progress, match/result |
 | GET | `/rooms/{code}/deck` | Ordered dish cards |
@@ -79,7 +79,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 
 **Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
 
-**Shapes**: dish `{ id, name, description, imageUrl, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
+**Shapes** (see ADR 005, ADR 006): room `{ code, status, filters, deckSize, members: [{ id, displayName, finished }], createdAt, expiresAt }`; deck = list of dishes; dish `{ id, name, description, imageUrl, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
 
 **Errors** — body `{ code, message }`:
 
@@ -87,6 +87,8 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 |---|---|---|
 | 400 | `UNKNOWN_TAG` | A tag id in the filter does not exist |
 | 400 | `INVALID_PARAMETER` | Unparseable/missing parameter or malformed body |
+| 400 | `NO_DISHES` | Room filters match no active dish |
+| 404 | `ROOM_NOT_FOUND` | No room with that code |
 | 404 | `NOT_FOUND` | Unknown path |
 | 4xx | status name (e.g. `METHOD_NOT_ALLOWED`) | Other client errors |
 | 500 | `INTERNAL_ERROR` | Anything unexpected (details only in server logs) |
