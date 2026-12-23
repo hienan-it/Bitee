@@ -31,7 +31,7 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 
 ## Phase 1 — Solo swiping (weeks 3–4)
 
-- [ ] **P1-1 Dish & tag API** — `GET /dishes` with tag/region filters, `GET /tags`; MockMvc tests.
+- [x] **P1-1 Dish & tag API** — `GET /dishes` with tag/region filters, `GET /tags`; MockMvc tests.
 - [ ] **P1-2 Rooms (solo path)** — `POST /rooms` with `solo=true`, seeded deck, `GET /rooms/{code}/deck`, `POST /swipes`, exhaust → top 3.
 - [ ] **P1-3 Swipe UI** — card stack with drag left/right + buttons, Vietnamese copy, mobile-first.
 - [ ] **P1-4 Filter + result screens** — tag filter before starting; result screen (match or top 3).
