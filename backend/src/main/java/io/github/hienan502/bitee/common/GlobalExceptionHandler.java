@@ -1,5 +1,7 @@
 package io.github.hienan502.bitee.common;
 
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -45,7 +47,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             MissingServletRequestParameterException.class,
             MissingRequestHeaderException.class,
-            MethodArgumentNotValidException.class,
             HandlerMethodValidationException.class,
             HttpMessageNotReadableException.class})
     ResponseEntity<ApiError> handleBadInput(Exception ex) {
@@ -53,6 +54,16 @@ public class GlobalExceptionHandler {
                 ? er.getBody().getDetail()
                 : "Malformed request";
         return invalid(message);
+    }
+
+    /** Bean validation of a request body: name every failing field, e.g. "solo: must not be null". */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ApiError> handleInvalidBody(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return invalid(message.isEmpty() ? "Invalid request body" : message);
     }
 
     @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
