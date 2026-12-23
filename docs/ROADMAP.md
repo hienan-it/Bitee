@@ -8,8 +8,8 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 | Version | Branch | Tasks | Status |
 |---|---|---|---|
 | 0.0.0 | `main` (frozen) | P0-1 … P0-5, P0-7 | Done |
-| 0.0.1 | `version/0.0.1` | P0-6 | Next, blocked on a VPS |
-| 0.1.0 | `version/0.1.0` | Phase 1 | Planned |
+| 0.0.1 | `version/0.0.1` | P0-6 | Done, released 2026-12-23 |
+| 0.1.0 | `version/0.1.0` | Phase 1 | In progress ([plan](./releases/v0.1.0.md)) |
 | 1.0.0 | `version/1.0.0` | Phase 2 | Planned |
 | 1.1.0 | `version/1.1.0` | Phase 3 | Planned |
 | 1.2.0 | `version/1.2.0` | Phase 4 | Planned, gated on the Figma design |
@@ -25,7 +25,7 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 - [x] **P0-4 Prod images** — multi-stage Dockerfiles for backend and frontend (frontend served by Nginx, which also reverse-proxies `/api` and `/ws`); `infra/docker-compose.prod.yml`.
   Done when: `docker compose -f infra/docker-compose.prod.yml up` serves the app on :80 locally.
 - [x] **P0-5 CI** — GitHub Actions: on PR/push run backend `verify` + frontend lint/test/build.
-- [ ] **P0-6 CD** *(v0.0.1)* — on tag `v*`: build & push images to GHCR, SSH to VPS, `docker compose pull && up -d`, poll health check. Secrets listed in README.
+- [x] **P0-6 CD** *(v0.0.1)* — on tag `v*`: build & push images to GHCR, SSH to VPS, `docker compose pull && up -d`, poll health check. Secrets listed in README.
   Done when: tagging `v0.0.1` deploys and the health endpoint answers on the server. *(Needs VPS — can be done after P0-7 if the server isn't ready.)*
 - [x] **P0-7 Seed first 30 dishes** — tags + 30 dishes as a Flyway data migration, placeholder images (SPEC §8).
 

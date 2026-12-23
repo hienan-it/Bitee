@@ -25,7 +25,7 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Frontend | React + TypeScript + Vite, Tailwind CSS v4 | ✅ scaffolded |
 | Frontend (to add) | TanStack Query, `@stomp/stompjs`, `motion` | 🛠 Phase 1 / Phase 3 |
 | Tests | JUnit 5, Testcontainers, MockMvc · Vitest + Testing Library (jsdom) · oxlint | ✅ wired, minimal tests |
-| Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | ✅ images + prod compose (P0-4), CI (P0-5) · 🛠 CD (P0-6) |
+| Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | ✅ images + prod compose (P0-4), CI (P0-5), CD (P0-6) |
 
 Why Spring Boot 4 and not 3: see [ADR 001](./adr/001-spring-boot-4.md). Production image layout: see [ADR 002](./adr/002-production-images.md). Seed data conventions: see [ADR 003](./adr/003-seed-data.md).
 
@@ -243,7 +243,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base (`AbstractIntegrationTest`, `MigrationsTest`) |
 | Frontend checks | `npm run lint` (oxlint), `npm run test` (Vitest), `npm run build` (tsc + Vite) | ✅ |
 | CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker image build | ✅ `.github/workflows/ci.yml` |
-| CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `infra/deploy.sh` (pull + `up --wait`) → health check from outside; manual redeploy/rollback by tag | 🛠 `deploy.yml` written, first deploy pending (P0-6, `v0.0.1`) · [DEPLOY](./DEPLOY.md) |
+| CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `infra/deploy.sh` (pull + `up --wait`) → health check from outside; manual redeploy/rollback by tag | ✅ live since `v0.0.1` (P0-6) · [DEPLOY](./DEPLOY.md) |
 | Health | `/actuator/health` (only endpoint exposed) | ✅ |
 | Abuse | Per-IP rate limit on room creation and swipes | 🛠 P2-3 |
 | Logs | Structured JSON logs in prod | 🛠 P2-3 |
