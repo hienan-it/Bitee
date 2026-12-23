@@ -47,6 +47,17 @@ cd frontend && npm run lint && npm run test && npm run build
 
 Run the relevant test and build commands before calling a task done.
 
+## Docker network & mạng công ty
+
+Máy Ubuntu vào mạng công ty qua `eno1` (802.1x), LAN `192.168.10.0/24`, DNS `192.168.20.102`. Đã từng mất DNS vì một Docker bridge chiếm `192.168.16.0/20`, trùm lên IP của DNS.
+
+1. Trước khi tạo network hoặc `docker compose up` một project mới: kiểm tra chỉ đọc bằng `ip route`, `docker network ls`, `docker network inspect` (xem subnet).
+2. Không tạo network trùng `192.168.0.0/16` hay bất kỳ route nào đang có. Nếu Docker có thể tự cấp dải trùng: đề xuất khai báo subnet cụ thể trong compose và hỏi trước khi sửa.
+3. Sau khi tạo network: `ip route get 192.168.20.102` phải ra `dev eno1`. Nếu ra `br-*`: dừng, báo lại, chỉ được gỡ network vừa tạo.
+4. Phải hỏi trước khi: xóa/prune network, container, volume; `docker compose down`; restart Docker; sửa `/etc/docker/daemon.json`, DNS, NetworkManager hoặc route. Khi hỏi, nêu rõ lệnh, container bị ảnh hưởng và cách hoàn tác.
+5. Không dùng `down -v`, `docker system prune`, `docker volume prune`.
+6. Lỗi DNS: chẩn đoán bằng lệnh chỉ đọc trước; không tự đổi DNS sang `8.8.8.8`.
+
 ## Conventions
 
 - **Schema changes only via Flyway** (`backend/src/main/resources/db/migration/V{n}__{desc}.sql`). Never edit an applied migration; add a new one. `spring.jpa.hibernate.ddl-auto=validate`.
