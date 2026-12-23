@@ -33,6 +33,8 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 
 - [x] **P1-1 Dish & tag API** — `GET /dishes` with tag/region filters, `GET /tags`; MockMvc tests.
 - [ ] **P1-2 Rooms (solo path)** — `POST /rooms` with `solo=true`, seeded deck, `GET /rooms/{code}/deck`, `POST /swipes`, exhaust → top 3.
+  - [x] **P1-2a Rooms + deck** — `POST /rooms` (`solo=true`), `GET /rooms/{code}`, `GET /rooms/{code}/deck` in seeded order, ≤ 40 cards; `NO_DISHES`, `ROOM_NOT_FOUND`.
+  - [ ] **P1-2b Swipes + result** — `POST /rooms/{code}/swipes` with `X-Member-Token`, idempotent swipe, first like → `MATCHED` (conditional update), exhaust → `EXHAUSTED` + top 3.
 - [ ] **P1-3 Swipe UI** — card stack with drag left/right + buttons, Vietnamese copy, mobile-first.
 - [ ] **P1-4 Filter + result screens** — tag filter before starting; result screen (match or top 3).
 - [ ] **P1-5 Release `v0.1.0`** on the server.
