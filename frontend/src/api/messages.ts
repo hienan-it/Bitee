@@ -1,0 +1,17 @@
+import { ApiError } from './client'
+
+// Vietnamese UI copy for API error codes (docs/SPEC.md §5).
+const MESSAGES: Record<string, string> = {
+  NETWORK_ERROR: 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.',
+  ROOM_NOT_FOUND: 'Không tìm thấy phiên quẹt này.',
+  ROOM_EXPIRED: 'Phiên quẹt đã hết hạn.',
+  ROOM_CLOSED: 'Phiên quẹt đã kết thúc.',
+  NO_DISHES: 'Không có món nào hợp với lựa chọn của bạn.',
+  NOT_A_MEMBER: 'Bạn không thuộc phiên quẹt này.',
+}
+
+const FALLBACK = 'Có lỗi xảy ra. Thử lại sau nhé.'
+
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? (MESSAGES[error.code] ?? FALLBACK) : FALLBACK
+}

@@ -1,9 +1,44 @@
+import { useCallback, useState } from 'react'
+import type { Room } from './api/types'
+import { SessionEnd } from './session/SessionEnd'
+import { StartScreen } from './session/StartScreen'
+import { clearSession, loadSession, saveSession, type StoredSession } from './session/storage'
+import { SwipeScreen } from './swipe/SwipeScreen'
+
+/** Solo flow: start → swipe → end. A session in progress is resumed after a reload. */
 function App() {
+  const [session, setSession] = useState<StoredSession | null>(loadSession)
+  const [finished, setFinished] = useState<Room | null>(null)
+
+  const start = useCallback((next: StoredSession) => {
+    saveSession(next)
+    setFinished(null)
+    setSession(next)
+  }, [])
+
+  const restart = useCallback(() => {
+    clearSession()
+    setFinished(null)
+    setSession(null)
+  }, [])
+
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-2 px-4 text-center">
-      <h1 className="text-2xl font-semibold">Bitee</h1>
-      <p className="text-sm text-gray-500">Quẹt món, chọn ăn gì trong 2 phút.</p>
-    </div>
+    <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col items-center justify-center px-4 py-6">
+      {finished ? (
+        <SessionEnd room={finished} onRestart={restart} />
+      ) : session ? (
+        <SwipeScreen
+          key={session.code}
+          code={session.code}
+          memberId={session.memberId}
+          memberToken={session.memberToken}
+          onFinished={setFinished}
+          onRestart={restart}
+        />
+      ) : (
+        <StartScreen onStarted={start} />
+      )}
+    </main>
   )
 }
 
