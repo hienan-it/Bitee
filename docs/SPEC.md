@@ -77,6 +77,20 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | GET | `/rooms/{code}/deck` | Ordered dish cards |
 | POST | `/rooms/{code}/swipes` | Body `{ dishId, liked }`; header `X-Member-Token` |
 
+**Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
+
+**Shapes**: dish `{ id, name, description, imageUrl, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
+
+**Errors** — body `{ code, message }`:
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `UNKNOWN_TAG` | A tag id in the filter does not exist |
+| 400 | `INVALID_PARAMETER` | Unparseable/missing parameter or malformed body |
+| 404 | `NOT_FOUND` | Unknown path |
+| 4xx | status name (e.g. `METHOD_NOT_ALLOWED`) | Other client errors |
+| 500 | `INTERNAL_ERROR` | Anything unexpected (details only in server logs) |
+
 ## 6. WebSocket
 
 STOMP over `/ws` (SockJS not required). Subscribe `/topic/rooms/{code}`. Server → client events, all shaped `{ type, payload }`:
