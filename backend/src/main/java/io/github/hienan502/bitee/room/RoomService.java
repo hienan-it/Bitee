@@ -4,8 +4,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,13 +61,13 @@ public class RoomService {
         RoomMember member = members.save(new RoomMember(room, name, UUID.randomUUID().toString(), now));
 
         return new CreateRoomResponse(room.getCode(), member.getId(), member.getSessionToken(),
-                toResponse(room, deck.size()));
+                toResponse(room, deck));
     }
 
     @Transactional(readOnly = true)
     public RoomResponse getRoom(String code) {
         Room room = findRoom(code);
-        return toResponse(room, deckOf(room).size());
+        return toResponse(room, deckOf(room));
     }
 
     /** The room's cards in the order every member sees them. */
@@ -73,16 +76,16 @@ public class RoomService {
         return deckOf(findRoom(code));
     }
 
-    private Room findRoom(String code) {
-        return rooms.findByCode(code).orElseThrow(() -> new RoomNotFoundException(code));
+    /**
+     * Recomputed from the stored filters and seed on each call (SPEC §3, ADR 006). Dish data only
+     * changes through migrations, i.e. on deploy, so a room's deck is stable for its lifetime.
+     */
+    public List<DishResponse> deckOf(Room room) {
+        return Deck.build(matchingDishes(room.getFilters()), room.getShuffleSeed());
     }
 
-    /**
-     * Recomputed from the stored filters and seed on each call (SPEC §3). Dish data only changes
-     * through migrations, i.e. on deploy, so a room's deck is stable for its 2-hour lifetime.
-     */
-    private List<DishResponse> deckOf(Room room) {
-        return Deck.build(matchingDishes(room.getFilters()), room.getShuffleSeed());
+    private Room findRoom(String code) {
+        return rooms.findByCode(code).orElseThrow(() -> new RoomNotFoundException(code));
     }
 
     private List<DishResponse> matchingDishes(RoomFilters filters) {
@@ -99,11 +102,25 @@ public class RoomService {
         throw new IllegalStateException("Could not find a free room code");
     }
 
-    private RoomResponse toResponse(Room room, int deckSize) {
+    private RoomResponse toResponse(Room room, List<DishResponse> deck) {
+        Map<Long, Long> swipes = rooms.countSwipesPerMember(room.getId()).stream()
+                .collect(Collectors.toMap(RoomRepository.MemberSwipes::getMemberId,
+                        RoomRepository.MemberSwipes::getSwipes));
         List<RoomResponse.MemberResponse> memberList = members.findByRoomOrderByIdAsc(room).stream()
-                .map(RoomResponse.MemberResponse::from)
+                .map(m -> new RoomResponse.MemberResponse(m.getId(), m.getDisplayName(),
+                        swipes.getOrDefault(m.getId(), 0L).intValue(), m.getFinishedAt() != null))
                 .toList();
-        return new RoomResponse(room.getCode(), room.getStatus(), room.getFilters(), deckSize, memberList,
-                room.getCreatedAt(), room.getExpiresAt());
+
+        // Matched and liked dishes are always deck cards: swipes are only accepted for deck cards.
+        Map<Long, DishResponse> cards = deck.stream()
+                .collect(Collectors.toMap(DishResponse::id, Function.identity()));
+        DishResponse matched = room.getMatchedDishId() == null ? null : cards.get(room.getMatchedDishId());
+        List<RoomResponse.RankedDish> top3 = room.getStatus() != RoomStatus.EXHAUSTED ? List.of()
+                : rooms.findTopLiked(room.getId()).stream()
+                        .map(d -> new RoomResponse.RankedDish(cards.get(d.getDishId()), (int) d.getLikes()))
+                        .toList();
+
+        return new RoomResponse(room.getCode(), room.getStatus(), room.getFilters(), deck.size(), memberList,
+                matched, top3, room.getCreatedAt(), room.getExpiresAt());
     }
 }
