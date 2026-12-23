@@ -1,4 +1,4 @@
-import type { Dish, Room } from '../api/types'
+import type { Dish, Room, TagGroup } from '../api/types'
 
 // Test data only: names are seeded dishes, images are the placeholder pattern (ADR 003).
 export function dish(id: number, name: string, overrides: Partial<Dish> = {}): Dish {
@@ -30,3 +30,15 @@ export function room(overrides: Partial<Room> = {}): Room {
     ...overrides,
   }
 }
+
+export const TAG_GROUPS: TagGroup[] = [
+  {
+    type: 'MEAL',
+    tags: [
+      { id: 1, name: 'Bữa sáng', type: 'MEAL' },
+      { id: 2, name: 'Bữa trưa', type: 'MEAL' },
+    ],
+  },
+  { type: 'TASTE', tags: [{ id: 5, name: 'Cay', type: 'TASTE' }] },
+  { type: 'STYLE', tags: [{ id: 9, name: 'Món nước', type: 'STYLE' }] },
+]

@@ -1,0 +1,72 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { DECK, room } from '../test/fixtures'
+import { fakeApi } from '../test/fakeApi'
+import { renderWithClient } from '../test/render'
+import { ResultScreen } from './ResultScreen'
+
+const filters = { tags: [5], regions: ['SOUTH' as const] }
+
+function renderResult(r = room()) {
+  const onStarted = vi.fn()
+  const onChangeFilters = vi.fn()
+  renderWithClient(<ResultScreen room={r} onStarted={onStarted} onChangeFilters={onChangeFilters} />)
+  return { onStarted, onChangeFilters }
+}
+
+describe('ResultScreen', () => {
+  it('shows the matched dish', () => {
+    renderResult(room({ status: 'MATCHED', matchedDish: DECK[1] }))
+
+    expect(screen.getByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bún chả' })).toBeInTheDocument()
+  })
+
+  it('ranks the top 3 when the deck ran out with likes', () => {
+    renderResult(
+      room({
+        status: 'EXHAUSTED',
+        top3: [
+          { dish: DECK[2], likes: 3 },
+          { dish: DECK[0], likes: 2 },
+        ],
+      }),
+    )
+
+    expect(screen.getByRole('heading', { name: 'Hết món rồi!' })).toBeInTheDocument()
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('1Bánh cuốn3 lượt thích')
+    expect(items[1]).toHaveTextContent('2Phở bò2 lượt thích')
+  })
+
+  it('says nothing was liked when the deck ran out without likes', () => {
+    renderResult(room({ status: 'EXHAUSTED' }))
+
+    expect(screen.getByRole('heading', { name: 'Hết món rồi mà bạn chưa thích món nào.' })).toBeInTheDocument()
+  })
+
+  it('plays again with the same filters', async () => {
+    const calls = fakeApi({
+      'POST /rooms': () => ({
+        status: 201,
+        body: { code: 'NEW234', memberId: 8, memberToken: 'token-2', room: room({ code: 'NEW234' }) },
+      }),
+    })
+    const { onStarted } = renderResult(room({ status: 'EXHAUSTED', filters }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chơi lại' }))
+
+    await waitFor(() =>
+      expect(onStarted).toHaveBeenCalledWith({ code: 'NEW234', memberId: 8, memberToken: 'token-2' }),
+    )
+    expect(calls[0].body).toEqual({ solo: true, filters })
+  })
+
+  it('goes back to the filters it used', () => {
+    const { onChangeFilters } = renderResult(room({ status: 'MATCHED', matchedDish: DECK[0], filters }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi bộ lọc' }))
+
+    expect(onChangeFilters).toHaveBeenCalledWith(filters)
+  })
+})

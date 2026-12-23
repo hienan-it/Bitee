@@ -61,3 +61,8 @@ export interface CreateRoomResponse {
   memberToken: string
   room: Room
 }
+
+export interface TagGroup {
+  type: TagType
+  tags: Tag[]
+}
