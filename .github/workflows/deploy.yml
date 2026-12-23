@@ -92,7 +92,9 @@ jobs:
 
       - name: Health check from outside
         run: |
-          url="http://${{ secrets.DEPLOY_HOST }}/actuator/health"
+          # The public port is set once, in ~/bitee/.env on the server (HTTP_PORT, default 80).
+          port="$(ssh target "sed -n 's/^HTTP_PORT=//p' ~/bitee/.env | tail -n 1")"
+          url="http://${{ secrets.DEPLOY_HOST }}:${port:-80}/actuator/health"
           for i in $(seq 1 30); do
             if curl -fsS --max-time 5 "$url" | grep -q '"status":"UP"'; then
               echo "Healthy: $url"; exit 0
