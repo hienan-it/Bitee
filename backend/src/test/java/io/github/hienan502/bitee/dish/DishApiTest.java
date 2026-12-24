@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
@@ -14,6 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -69,8 +72,8 @@ class DishApiTest extends AbstractIntegrationTest {
     void tagsOfTheSameTypeAreOred() throws Exception {
         mvc.perform(get("/api/v1/dishes").param("tags", tagId("Cay") + "," + tagId("Chua")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", containsInAnyOrder(
-                        "Bún bò Huế", "Bánh tráng trộn", "Bún riêu cua", "Canh chua cá lóc")));
+                .andExpect(jsonPath("$[*].name", containsInAnyOrder(namesWithAnyTag("Cay", "Chua").toArray())))
+                .andExpect(jsonPath("$[*].name", hasItems("Bún bò Huế", "Canh chua cá lóc")));
     }
 
     @Test
@@ -79,7 +82,9 @@ class DishApiTest extends AbstractIntegrationTest {
                         .param("tags", String.valueOf(tagId("Cay")))
                         .param("tags", String.valueOf(tagId("Món nước"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name", containsInAnyOrder("Bún bò Huế")));
+                .andExpect(jsonPath("$[*].name", containsInAnyOrder(namesWithBothTags("Cay", "Món nước").toArray())))
+                .andExpect(jsonPath("$[*].name", hasItem("Bún bò Huế")))
+                .andExpect(jsonPath("$[*].name", not(hasItem("Bánh tráng trộn"))));
     }
 
     @Test
@@ -159,5 +164,22 @@ class DishApiTest extends AbstractIntegrationTest {
 
     private long tagId(String name) {
         return jdbc.queryForObject("SELECT id FROM tag WHERE name = ?", Long.class, name);
+    }
+
+    private List<String> namesWithAnyTag(String first, String second) {
+        return jdbc.queryForList("""
+                SELECT DISTINCT d.name FROM dish d
+                JOIN dish_tag dt ON dt.dish_id = d.id JOIN tag t ON t.id = dt.tag_id
+                WHERE d.is_active AND t.name IN (?, ?)
+                """, String.class, first, second);
+    }
+
+    private List<String> namesWithBothTags(String first, String second) {
+        return jdbc.queryForList("""
+                SELECT d.name FROM dish d
+                JOIN dish_tag dt ON dt.dish_id = d.id JOIN tag t ON t.id = dt.tag_id
+                WHERE d.is_active AND t.name IN (?, ?)
+                GROUP BY d.name HAVING count(*) = 2
+                """, String.class, first, second);
     }
 }

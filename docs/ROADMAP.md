@@ -46,7 +46,8 @@ Solo-only launch. Group rooms are deferred to Phase 3, below — don't block thi
 - [x] **P2-0 Image smoke test in CI** — start the production stack in CI and call the API through Nginx, so a backend that cannot start fails the build instead of the deploy.
 - [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first). Split in two:
   - [x] **P2-1a Image pipeline** — credit columns, `imageCredit` in the API, credit line and "Nguồn ảnh" screen, Commons photos for the 30 seeded dishes (ADR 011).
-  - [ ] **P2-1b ~70 more dishes** with photos, same rules.
+  - [x] **P2-1b ~70 more dishes** with photos, same rules (V5: 71 dishes, 101 in total).
+  - [ ] **P2-1c Last two placeholders** — lẩu mắm and phở cuốn have no suitable Commons photo; owner's own photos or a later find.
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states.
 - [ ] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6).
 - [ ] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only.
