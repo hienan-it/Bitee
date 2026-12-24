@@ -242,7 +242,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Schema | Flyway only, `V{n}__desc.sql`, never edit an applied migration; Hibernate `validate` | ✅ |
 | Backend tests | Unit + MockMvc + Testcontainers integration (`./mvnw verify`) | ✅ base (`AbstractIntegrationTest`, `MigrationsTest`) |
 | Frontend checks | `npm run lint` (oxlint), `npm run test` (Vitest), `npm run build` (tsc + Vite) | ✅ |
-| CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker image build | ✅ `.github/workflows/ci.yml` |
+| CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker images built, started and smoke-tested through Nginx (P2-0) | ✅ `.github/workflows/ci.yml` |
 | CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `infra/deploy.sh` (pull + `up --wait`) → health check from outside; manual redeploy/rollback by tag | ✅ live since `v0.0.1` (P0-6) · [DEPLOY](./DEPLOY.md) |
 | Health | `/actuator/health` (only endpoint exposed) | ✅ |
 | Abuse | Per-IP rate limit on room creation and swipes | 🛠 P2-3 |

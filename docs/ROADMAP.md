@@ -43,7 +43,7 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 
 Solo-only launch. Group rooms are deferred to Phase 3, below — don't block this phase on them.
 
-- [ ] **P2-0 Image smoke test in CI** — start the production stack in CI and call the API through Nginx, so a backend that cannot start fails the build instead of the deploy.
+- [x] **P2-0 Image smoke test in CI** — start the production stack in CI and call the API through Nginx, so a backend that cannot start fails the build instead of the deploy.
 - [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first).
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states.
 - [ ] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6).

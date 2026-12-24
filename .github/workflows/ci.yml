@@ -66,15 +66,28 @@ jobs:
       - run: npm run build
 
   images:
-    name: Docker images (build only)
+    name: Docker images (build + smoke test)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Catches Dockerfile / nginx.conf breakage before a release tag. Nothing is pushed here;
+    # Builds the production images, starts them as on the server and plays one solo session
+    # through Nginx (P2-0). Catches what unit tests cannot: Dockerfile / nginx.conf breakage
+    # and a backend that does not start on the JRE runtime image. Nothing is pushed here;
     # publishing to GHCR happens in the deploy workflow (P0-6).
+    env:
+      POSTGRES_PASSWORD: ci-smoke-test
+      HTTP_PORT: '8080'
     steps:
       - uses: actions/checkout@v5
 
       - name: Build production images
-        env:
-          POSTGRES_PASSWORD: ci-build-only
         run: docker compose -f infra/docker-compose.prod.yml build
+
+      - name: Start production stack
+        run: docker compose -f infra/docker-compose.prod.yml up -d --wait --wait-timeout 180
+
+      - name: Smoke test through Nginx
+        run: infra/smoke-test.sh http://localhost:8080
+
+      - name: Show container logs
+        if: failure()
+        run: docker compose -f infra/docker-compose.prod.yml logs --no-color --tail 200
