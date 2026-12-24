@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of a running production stack, through Nginx: the SPA is served, the API is up,
-# and one solo session can be played to a Match. Used by CI after starting the images (P2-0);
+# dish photos are served, and one solo session can be played to a Match. Used by CI after starting the images (P2-0);
 # can be run by hand against a local stack. Writes one room to the database it talks to, so
 # do not point it at the live server.
 #
@@ -30,6 +30,13 @@ step "tags"
 groups=$(get "$API/tags" | jq 'length')
 [[ "$groups" -eq 3 ]] || fail "expected 3 tag groups, got $groups"
 ok "$groups groups"
+
+step "dish photo"
+image=$(get "$API/dishes" | jq -r '[.[] | select(.imageCredit != null)][0].imageUrl') || fail "GET /dishes"
+[[ "$image" == /images/dishes/* ]] || fail "no dish with a credited photo"
+type=$(get -o /dev/null -w '%{content_type}' "$BASE$image")
+[[ "$type" == image/webp ]] || fail "$image served as '$type'"
+ok "$image"
 
 step "create solo room"
 room=$(post "$API/rooms" -d '{"solo":true}') || fail "POST /rooms"

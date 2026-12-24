@@ -7,7 +7,9 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.oneOf;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -40,12 +42,27 @@ class DishApiTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(active)))
                 .andExpect(jsonPath("$[0].name").value("Phở bò"))
-                .andExpect(jsonPath("$[0].imageUrl").value("/images/placeholder-pho-bo.jpg"))
+                .andExpect(jsonPath("$[0].imageUrl").value("/images/dishes/pho-bo.webp"))
+                .andExpect(jsonPath("$[0].imageCredit.author").value("pelican from Tokyo, Japan"))
+                .andExpect(jsonPath("$[0].imageCredit.license").value("CC BY-SA 2.0"))
+                .andExpect(jsonPath("$[0].imageCredit.licenseUrl")
+                        .value("https://creativecommons.org/licenses/by-sa/2.0"))
+                .andExpect(jsonPath("$[0].imageCredit.sourceUrl")
+                        .value(startsWith("https://commons.wikimedia.org/wiki/File:")))
                 .andExpect(jsonPath("$[0].region").value("NORTH"))
                 .andExpect(jsonPath("$[0].priceLevel").value(2))
                 .andExpect(jsonPath("$[0].tags[*].name",
                         containsInAnyOrder("Bữa sáng", "Món nước", "Thanh nhẹ")))
                 .andExpect(jsonPath("$[0].tags[0].type").value("MEAL"));
+    }
+
+    @Test
+    void placeholderImagesHaveNoCredit() throws Exception {
+        mvc.perform(get("/api/v1/dishes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name == 'Lẩu mắm')].imageUrl")
+                        .value(contains("/images/placeholder-lau-mam.jpg")))
+                .andExpect(jsonPath("$[?(@.name == 'Lẩu mắm')].imageCredit").value(contains(nullValue())));
     }
 
     @Test
