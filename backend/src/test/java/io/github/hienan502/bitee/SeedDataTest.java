@@ -2,6 +2,7 @@ package io.github.hienan502.bitee;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -9,9 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Checks the seed migration (V2) produces a deck that is usable for the first release:
- * enough dishes, every dish reachable through tag filters, and images clearly marked as
- * placeholders until real assets exist (SPEC §8).
+ * Checks the seed migrations (V2, V4) produces a deck that is usable for the first release:
+ * enough dishes, every dish reachable through tag filters, and every image either a clearly
+ * marked placeholder (SPEC §8) or a credited photo with an allowed licence (V4, ADR 011).
  */
 class SeedDataTest extends AbstractIntegrationTest {
 
@@ -74,13 +75,50 @@ class SeedDataTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void imagesAreMarkedAsPlaceholders() {
-        List<String> notPlaceholder = jdbc.queryForList("""
-                SELECT image_url FROM dish
-                WHERE image_url !~ '^/images/placeholder-[a-z0-9-]+\\.jpg$'
+    void everyImageIsAPlaceholderOrACreditedPhoto() {
+        List<String> invalid = jdbc.queryForList("""
+                SELECT name FROM dish
+                WHERE NOT (
+                    (image_url ~ '^/images/placeholder-[a-z0-9-]+\\.jpg$'
+                        AND image_license IS NULL AND image_author IS NULL AND image_license_url IS NULL)
+                    OR (image_url ~ '^/images/dishes/[a-z0-9-]+\\.webp$'
+                        AND image_license IS NOT NULL
+                        AND image_source_url LIKE 'https://commons.wikimedia.org/wiki/File:%')
+                )
                 """, String.class);
 
-        assertThat(notPlaceholder).isEmpty();
+        assertThat(invalid).isEmpty();
+    }
+
+    @Test
+    void creditedPhotosUseAnAllowedLicence() {
+        // ADR 011: public domain, CC0, CC BY and CC BY-SA only; never NC or ND.
+        List<String> licences = jdbc.queryForList(
+                "SELECT DISTINCT image_license FROM dish WHERE image_license IS NOT NULL", String.class);
+
+        assertThat(licences).isNotEmpty().allMatch(
+                licence -> licence.matches("CC0|Public domain|CC BY(-SA)? [1-4]\\.0"), "an allowed licence");
+    }
+
+    @Test
+    void attributionLicencesLinkToTheirText() {
+        List<String> missingLink = jdbc.queryForList("""
+                SELECT name FROM dish
+                WHERE image_license LIKE 'CC BY%' AND image_license_url IS NULL
+                """, String.class);
+
+        assertThat(missingLink).isEmpty();
+    }
+
+    @Test
+    void everyPhotoFileExistsInTheFrontend() {
+        // Images are served by the frontend (Nginx in production, Vite in development).
+        Path publicDir = Path.of("..", "frontend", "public");
+        List<String> urls = jdbc.queryForList(
+                "SELECT image_url FROM dish WHERE image_url LIKE '/images/dishes/%'", String.class);
+
+        assertThat(urls).isNotEmpty().allSatisfy(url ->
+                assertThat(publicDir.resolve(url.substring(1))).isRegularFile());
     }
 
 }

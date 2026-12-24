@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { dish } from '../test/fixtures'
+import { PHOTO_CREDIT, dish } from '../test/fixtures'
 import { DishCard } from './DishCard'
 
 describe('DishCard', () => {
@@ -30,5 +30,21 @@ describe('DishCard', () => {
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.getByText('Chưa có ảnh')).toBeInTheDocument()
+  })
+
+  it('credits the photo in the corner of the image', () => {
+    render(<DishCard dish={{ ...bunBo, imageCredit: PHOTO_CREDIT }} />)
+
+    expect(screen.getByText('Ảnh: Beelerb · CC BY-SA 4.0')).toBeInTheDocument()
+  })
+
+  it('shows no credit for a placeholder or a missing image', () => {
+    const { unmount } = render(<DishCard dish={bunBo} />)
+    expect(screen.queryByText(/^Ảnh:/)).not.toBeInTheDocument()
+    unmount()
+
+    render(<DishCard dish={{ ...bunBo, imageCredit: PHOTO_CREDIT }} />)
+    fireEvent.error(screen.getByRole('img', { name: 'Bún bò Huế' }))
+    expect(screen.queryByText(/^Ảnh:/)).not.toBeInTheDocument()
   })
 })

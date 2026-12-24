@@ -81,4 +81,15 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Hôm nay ăn gì?' })).toBeInTheDocument())
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
   })
+
+  it('opens the image credits from the filter screen and comes back', async () => {
+    soloApi()
+    renderWithClient(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nguồn ảnh' }))
+    expect(await screen.findByRole('heading', { name: 'Nguồn ảnh' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(await screen.findByRole('group', { name: 'Vùng miền' })).toBeInTheDocument()
+  })
 })

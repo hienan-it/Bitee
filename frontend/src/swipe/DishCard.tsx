@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import type { Dish } from '../api/types'
+import { creditLine } from '../credits/creditLine'
 import { PRICE_LABELS, REGION_LABELS } from './labels'
 
 /**
- * One dish card. Images are placeholders until P2-1 and most do not exist yet, so a missing
- * image falls back to a plain block (ADR 003).
+ * One dish card. Dishes without a real photo still point at a placeholder file that does not
+ * exist, so a missing image falls back to a plain block (ADR 003). A real photo carries its
+ * author and licence; the links are on the "Nguồn ảnh" screen, not on the draggable card (ADR 011).
  */
 export function DishCard({ dish }: { dish: Dish }) {
   const [imageFailed, setImageFailed] = useState(false)
@@ -22,6 +24,11 @@ export function DishCard({ dish }: { dish: Dish }) {
             onError={() => setImageFailed(true)}
             className="h-full w-full object-cover"
           />
+        )}
+        {!imageFailed && dish.imageCredit && (
+          <p className="absolute right-0 bottom-0 max-w-full truncate rounded-tl-md bg-black/55 px-2 py-0.5 text-[11px] text-white">
+            {creditLine(dish.imageCredit)}
+          </p>
         )}
       </div>
       <div className="flex min-h-0 flex-1 flex-col gap-2 p-4 text-left">

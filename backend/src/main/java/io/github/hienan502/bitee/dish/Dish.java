@@ -36,6 +36,18 @@ public class Dish {
     @Column(name = "price_level", nullable = false)
     private short priceLevel;
 
+    @Column(name = "image_author")
+    private String imageAuthor;
+
+    @Column(name = "image_license")
+    private String imageLicense;
+
+    @Column(name = "image_license_url")
+    private String imageLicenseUrl;
+
+    @Column(name = "image_source_url")
+    private String imageSourceUrl;
+
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
@@ -64,6 +76,22 @@ public class Dish {
 
     public String getImageUrl() {
         return imageUrl;
+    }
+
+    public String getImageAuthor() {
+        return imageAuthor;
+    }
+
+    public String getImageLicense() {
+        return imageLicense;
+    }
+
+    public String getImageLicenseUrl() {
+        return imageLicenseUrl;
+    }
+
+    public String getImageSourceUrl() {
+        return imageSourceUrl;
     }
 
     public Region getRegion() {

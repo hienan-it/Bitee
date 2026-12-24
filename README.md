@@ -76,3 +76,7 @@ A release tag `vX.Y.Z` on a `version/*` branch builds the images, pushes them to
 | Backend | `./mvnw verify` (unit + Testcontainers integration tests) on Temurin 21 |
 | Frontend | `npm ci`, `npm run lint`, `npm run test`, `npm run build` on Node 22 |
 | Docker images | Builds the production images, starts them with `up --wait` and runs [`infra/smoke-test.sh`](./infra/smoke-test.sh) through Nginx: app shell, health, tags, and one solo room played to a Match. Nothing is pushed |
+
+## Image credits
+
+Dish photos come from [Wikimedia Commons](https://commons.wikimedia.org/) under CC0, public domain, CC BY or CC BY-SA licences, resized to 800 px wide WebP and otherwise unchanged. Author, licence and source page are stored with each dish, shown on its card and listed on the in-app "Nguồn ảnh" screen. See [ADR 011](./docs/adr/011-dish-images-from-wikimedia-commons.md).
