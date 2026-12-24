@@ -23,7 +23,7 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Backend | Java 21, Spring Boot 4.2 (Web MVC, Data JPA, WebSocket/STOMP, Flyway, Actuator, Validation), Maven wrapper | ✅ scaffolded |
 | Database | PostgreSQL 16 | ✅ local via Docker Compose |
 | Frontend | React + TypeScript + Vite, Tailwind CSS v4 | ✅ scaffolded |
-| Frontend (to add) | TanStack Query, `@stomp/stompjs`, `motion` | 🛠 Phase 1 / Phase 3 |
+| Frontend libraries | TanStack Query, `motion` · `@stomp/stompjs` | ✅ since `v0.1.0` · 🛠 Phase 3 |
 | Tests | JUnit 5, Testcontainers, MockMvc · Vitest + Testing Library (jsdom) · oxlint | ✅ wired, minimal tests |
 | Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH, images on GHCR | ✅ images + prod compose (P0-4), CI (P0-5), CD (P0-6) |
 
@@ -233,7 +233,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 - API calls live in `frontend/src/api/`; swipe gestures with `motion`; STOMP client with `@stomp/stompjs` (group rooms only).
 - Mobile-first: design at 375 px width first.
 - Visual design: plain and functional (Tailwind defaults) through `v1.1.0`; the owner-approved Figma design is applied in `v1.2.0` via Tailwind theme tokens and shared components (ROADMAP Phase 4).
-- Planned screens: Home/filters → Swipe deck → Result (Match or top 3). Group: invite link `/r/{code}` → join with display name (member token in `localStorage`).
+- Solo screens (✅ `v0.1.0`): filters → swipe deck → result (Match or top 3), no router yet (ADR 008, 009). Group (🛠 Phase 3): invite link `/r/{code}` → join with display name (member token in `localStorage`).
 
 ## 8. Quality, delivery & operations
 

@@ -9,8 +9,8 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 |---|---|---|---|
 | 0.0.0 | `main` (frozen) | P0-1 … P0-5, P0-7 | Done |
 | 0.0.1 | `version/0.0.1` | P0-6 | Done, released 2026-12-23 |
-| 0.1.0 | `version/0.1.0` | Phase 1 | In progress ([plan](./releases/v0.1.0.md)) |
-| 1.0.0 | `version/1.0.0` | Phase 2 | Planned |
+| 0.1.0 | `version/0.1.0` | Phase 1 | Done, released 2026-12-24 ([notes](./releases/v0.1.0.md)) |
+| 1.0.0 | `version/1.0.0` | Phase 2 | In progress ([plan](./releases/v1.0.0.md)) |
 | 1.1.0 | `version/1.1.0` | Phase 3 | Planned |
 | 1.2.0 | `version/1.2.0` | Phase 4 | Planned, gated on the Figma design |
 
@@ -37,15 +37,16 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
   - [x] **P1-2b Swipes + result** — `POST /rooms/{code}/swipes` with `X-Member-Token`, idempotent swipe, first like → `MATCHED` (conditional update), exhaust → `EXHAUSTED` + top 3.
 - [x] **P1-3 Swipe UI** — card stack with drag left/right + buttons, Vietnamese copy, mobile-first.
 - [x] **P1-4 Filter + result screens** — tag filter before starting; result screen (match or top 3).
-- [ ] **P1-5 Release `v0.1.0`** on the server.
+- [x] **P1-5 Release `v0.1.0`** on the server.
 
 ## Phase 2 — Polish & launch (weeks 5–6)
 
 Solo-only launch. Group rooms are deferred to Phase 3, below — don't block this phase on them.
 
+- [ ] **P2-0 Image smoke test in CI** — start the production stack in CI and call the API through Nginx, so a backend that cannot start fails the build instead of the deploy.
 - [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first).
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states.
-- [ ] **P2-3 Ops** — rate limiting, JSON logs, health check wired to deploy.
+- [ ] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6).
 - [ ] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only.
 
 ## Phase 3 — Realtime group rooms (post-launch, weeks 7–9)
