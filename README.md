@@ -59,6 +59,8 @@ curl http://localhost/actuator/health # {"status":"UP",...}
 docker compose -f infra/docker-compose.prod.yml down
 ```
 
+If Docker on your machine has used up its `172.17–31` ranges, add `-f infra/docker-compose.local.yml` to these commands: it pins the compose network to `10.250.10.0/24` (the same subnet as the dev `docker-compose.yml`), so Docker cannot pick a `192.168.x` range that hides your LAN or DNS ([ADR 010](./docs/adr/010-fixed-local-docker-subnet.md)).
+
 Set `HTTP_PORT` in `infra/.env` if port 80 is taken. See [ADR 002](./docs/adr/002-production-images.md) for the image layout.
 
 ## Deploy

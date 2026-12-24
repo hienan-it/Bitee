@@ -6,8 +6,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
-import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -29,7 +29,6 @@ public class RoomService {
     private final DishService dishService;
     private final RoomCodeGenerator codes;
     private final Clock clock;
-    private final RandomGenerator seeds = RandomGenerator.getDefault();
 
     public RoomService(RoomRepository rooms, RoomMemberRepository members, DishService dishService,
             RoomCodeGenerator codes, Clock clock) {
@@ -49,7 +48,9 @@ public class RoomService {
     @Transactional
     public CreateRoomResponse createSoloRoom(String displayName, RoomFilters filters) {
         RoomFilters normalized = filters == null ? RoomFilters.NONE : filters;
-        long seed = seeds.nextLong();
+        // ThreadLocalRandom is in java.base; RandomGenerator.getDefault() needs the jdk.random
+        // module, which the JRE runtime image does not ship.
+        long seed = ThreadLocalRandom.current().nextLong();
         List<DishResponse> deck = Deck.build(matchingDishes(normalized), seed);
         if (deck.isEmpty()) {
             throw new NoDishesException();

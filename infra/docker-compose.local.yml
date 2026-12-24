@@ -1,0 +1,13 @@
+# Local-only override for running the production stack on a developer machine:
+#   docker compose -f infra/docker-compose.prod.yml -f infra/docker-compose.local.yml up --build
+#
+# Pins the compose network to the same fixed subnet as the dev docker-compose.yml (both are
+# project "bitee", so they share the network name bitee_default). On a machine whose 172.17-31 ranges are taken,
+# Docker would otherwise pick a 192.168.x range that can hide the LAN or its DNS
+# (see CLAUDE.md "Docker network"). Not copied to the server: the VPS keeps Docker's default.
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.250.10.0/24

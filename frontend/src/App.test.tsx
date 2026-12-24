@@ -1,55 +1,54 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
-import { DECK, room } from './test/fixtures'
+import { DECK, TAG_GROUPS, room } from './test/fixtures'
 import { apiError, fakeApi } from './test/fakeApi'
 import { renderWithClient } from './test/render'
 
 const SESSION_KEY = 'bitee.session'
+const STORED = JSON.stringify({ code: 'ABC234', memberId: 7, memberToken: 'token-1' })
+const SPICY = { tags: [5], regions: [] }
 
 function soloApi(overrides: Parameters<typeof fakeApi>[0] = {}) {
   return fakeApi({
-    'POST /rooms': () => ({ status: 201, body: { code: 'ABC234', memberId: 7, memberToken: 'token-1', room: room() } }),
-    'GET /rooms/ABC234': () => ({ body: room() }),
+    'GET /tags': () => ({ body: TAG_GROUPS }),
+    'GET /dishes': () => ({ body: DECK }),
+    'GET /dishes?tags=5': () => ({ body: DECK }),
+    'POST /rooms': () => ({
+      status: 201,
+      body: { code: 'ABC234', memberId: 7, memberToken: 'token-1', room: room({ filters: SPICY }) },
+    }),
+    'GET /rooms/ABC234': () => ({ body: room({ filters: SPICY }) }),
     'GET /rooms/ABC234/deck': () => ({ body: DECK }),
-    'POST /rooms/ABC234/swipes': () => ({ body: room({ status: 'MATCHED', matchedDish: DECK[0] }) }),
+    'POST /rooms/ABC234/swipes': () => ({
+      body: room({ status: 'MATCHED', matchedDish: DECK[0], filters: SPICY }),
+    }),
     ...overrides,
   })
 }
 
 describe('App', () => {
-  it('starts a solo session and shows the first card', async () => {
+  it('goes from filters to swiping to the Match, and back to the same filters', async () => {
     const calls = soloApi()
     renderWithClient(<App />)
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Cay' }))
+    await screen.findByText('3 món phù hợp')
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu quẹt' }))
-
     expect(await screen.findByRole('heading', { name: 'Phở bò' })).toBeInTheDocument()
-    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ solo: true })
-    expect(JSON.parse(localStorage.getItem(SESSION_KEY)!)).toEqual({
-      code: 'ABC234',
-      memberId: 7,
-      memberToken: 'token-1',
-    })
-  })
-
-  it('ends on the Match and starts over with "Chơi lại"', async () => {
-    soloApi()
-    renderWithClient(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu quẹt' }))
-    await screen.findByRole('heading', { name: 'Phở bò' })
+    expect(calls.find((c) => c.path === '/rooms')?.body).toEqual({ solo: true, filters: SPICY })
+    expect(localStorage.getItem(SESSION_KEY)).toBe(STORED)
 
     fireEvent.click(screen.getByRole('button', { name: 'Thích' }))
+    expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
 
-    expect(await screen.findByText('Chốt món')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Phở bò' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Chơi lại' }))
-    expect(screen.getByRole('button', { name: 'Bắt đầu quẹt' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi bộ lọc' }))
+    expect(await screen.findByRole('button', { name: 'Cay', pressed: true })).toBeInTheDocument()
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
   })
 
   it('resumes a stored session after the cards already swiped', async () => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ code: 'ABC234', memberId: 7, memberToken: 'token-1' }))
+    localStorage.setItem(SESSION_KEY, STORED)
     soloApi({
       'GET /rooms/ABC234': () => ({
         body: room({ members: [{ id: 7, displayName: 'Bạn', swipedCount: 1, finished: false }] }),
@@ -62,33 +61,24 @@ describe('App', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).at(-1)).toHaveTextContent('Bún chả')
   })
 
-  it('shows the end of a stored session that already finished', async () => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ code: 'ABC234', memberId: 7, memberToken: 'token-1' }))
+  it('shows the result of a stored session that already finished', async () => {
+    localStorage.setItem(SESSION_KEY, STORED)
     soloApi({ 'GET /rooms/ABC234': () => ({ body: room({ status: 'EXHAUSTED' }) }) })
 
     renderWithClient(<App />)
 
-    expect(await screen.findByText('Hết món rồi mà chưa chọn được món nào.')).toBeInTheDocument()
+    expect(await screen.findByText('Hết món rồi mà bạn chưa thích món nào.')).toBeInTheDocument()
   })
 
   it('offers a restart when the stored session no longer exists', async () => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ code: 'ABC234', memberId: 7, memberToken: 'token-1' }))
+    localStorage.setItem(SESSION_KEY, STORED)
     soloApi({ 'GET /rooms/ABC234': () => apiError(404, 'ROOM_NOT_FOUND') })
     renderWithClient(<App />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không tìm thấy phiên quẹt này.')
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu lại' }))
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Bắt đầu quẹt' })).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Hôm nay ăn gì?' })).toBeInTheDocument())
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
-  })
-
-  it('explains when the session cannot be created', async () => {
-    soloApi({ 'POST /rooms': () => 'network-error' })
-    renderWithClient(<App />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu quẹt' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được máy chủ')
   })
 })

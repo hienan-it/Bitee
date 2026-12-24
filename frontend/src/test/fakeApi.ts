@@ -11,7 +11,8 @@ type Reply = { status?: number; body: unknown } | 'network-error'
 type Handler = (call: Call) => Reply | Promise<Reply>
 
 /**
- * Replaces `fetch` with routes keyed by "METHOD /path" (path without /api/v1).
+ * Replaces `fetch` with routes keyed by "METHOD /path" (path without /api/v1, query included).
+ * A key ending in `*` matches any path starting with what comes before it; exact keys win.
  * Returns the list of calls, for assertions.
  */
 export function fakeApi(routes: Record<string, Handler>): Call[] {
@@ -26,7 +27,10 @@ export function fakeApi(routes: Record<string, Handler>): Call[] {
         body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
       }
       calls.push(call)
-      const handler = routes[`${call.method} ${call.path}`]
+      const key = `${call.method} ${call.path}`
+      const handler =
+        routes[key] ??
+        Object.entries(routes).find(([route]) => route.endsWith('*') && key.startsWith(route.slice(0, -1)))?.[1]
       if (!handler) {
         return new Response(JSON.stringify({ code: 'NOT_FOUND', message: 'no route in test' }), { status: 404 })
       }

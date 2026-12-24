@@ -1,9 +1,26 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { getDishes, getTags } from './dishes'
 import { createRoom, getDeck, getRoom, swipe } from './rooms'
+import type { RoomFilters } from './types'
 
 export const roomKeys = {
   room: (code: string) => ['rooms', code] as const,
   deck: (code: string) => ['rooms', code, 'deck'] as const,
+}
+
+/** Tags only change on deploy. */
+export function useTags() {
+  return useQuery({ queryKey: ['tags'], queryFn: getTags, staleTime: Infinity })
+}
+
+/** Dishes matching the filters; the previous result stays shown while the next one loads. */
+export function useMatchingDishes(filters: RoomFilters) {
+  return useQuery({
+    queryKey: ['dishes', filters],
+    queryFn: () => getDishes(filters),
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useRoom(code: string) {
