@@ -75,4 +75,4 @@ A release tag `vX.Y.Z` on a `version/*` branch builds the images, pushes them to
 |---|---|
 | Backend | `./mvnw verify` (unit + Testcontainers integration tests) on Temurin 21 |
 | Frontend | `npm ci`, `npm run lint`, `npm run test`, `npm run build` on Node 22 |
-| Docker images | `docker compose -f infra/docker-compose.prod.yml build` (build only, nothing is pushed) |
+| Docker images | Builds the production images, starts them with `up --wait` and runs [`infra/smoke-test.sh`](./infra/smoke-test.sh) through Nginx: app shell, health, tags, and one solo room played to a Match. Nothing is pushed |
