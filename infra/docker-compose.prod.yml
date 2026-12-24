@@ -3,6 +3,7 @@
 # Local, building images from source:
 #   cp infra/.env.example infra/.env   # then set POSTGRES_PASSWORD
 #   docker compose -f infra/docker-compose.prod.yml up --build
+#   (on a machine with crowded Docker networks, add -f infra/docker-compose.local.yml)
 #
 # On the server this file is copied to ~/bitee by the Deploy workflow; infra/deploy.sh sets
 # BACKEND_IMAGE / FRONTEND_IMAGE in ~/bitee/.env to the GHCR tag and runs pull + up (no build).

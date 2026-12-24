@@ -17,3 +17,11 @@ services:
 
 volumes:
   bitee-postgres-data:
+
+# Fixed subnet: on a machine whose 172.17-31 ranges are taken, Docker would otherwise pick a
+# 192.168.x range that can hide the LAN or its DNS (see CLAUDE.md "Docker network").
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.250.10.0/24
