@@ -1,4 +1,4 @@
-import type { Dish, Room, TagGroup } from '../api/types'
+import type { Dish, ImageCredit, Room, TagGroup } from '../api/types'
 
 // Test data only: names are seeded dishes, images are the placeholder pattern (ADR 003).
 export function dish(id: number, name: string, overrides: Partial<Dish> = {}): Dish {
@@ -7,11 +7,20 @@ export function dish(id: number, name: string, overrides: Partial<Dish> = {}): D
     name,
     description: `Mô tả ${name}`,
     imageUrl: `/images/placeholder-${id}.jpg`,
+    imageCredit: null,
     region: 'NORTH',
     priceLevel: 1,
     tags: [{ id: 1, name: 'Bữa sáng', type: 'MEAL' }],
     ...overrides,
   }
+}
+
+/** Shaped like a Commons credit; the values are test data, not a real file. */
+export const PHOTO_CREDIT: ImageCredit = {
+  author: 'Beelerb',
+  license: 'CC BY-SA 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+  sourceUrl: 'https://commons.wikimedia.org/wiki/File:Example.jpg',
 }
 
 export const DECK: Dish[] = [dish(11, 'Phở bò'), dish(12, 'Bún chả'), dish(13, 'Bánh cuốn')]

@@ -44,7 +44,9 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 Solo-only launch. Group rooms are deferred to Phase 3, below — don't block this phase on them.
 
 - [x] **P2-0 Image smoke test in CI** — start the production stack in CI and call the API through Nginx, so a backend that cannot start fails the build instead of the deploy.
-- [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first).
+- [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first). Split in two:
+  - [x] **P2-1a Image pipeline** — credit columns, `imageCredit` in the API, credit line and "Nguồn ảnh" screen, Commons photos for the 30 seeded dishes (ADR 011).
+  - [ ] **P2-1b ~70 more dishes** with photos, same rules.
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states.
 - [ ] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6).
 - [ ] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only.

@@ -10,11 +10,20 @@ export interface Tag {
   type: TagType
 }
 
+/** Where a dish photo comes from (ADR 011). `null` on a dish that still uses a placeholder. */
+export interface ImageCredit {
+  author: string | null
+  license: string
+  licenseUrl: string | null
+  sourceUrl: string
+}
+
 export interface Dish {
   id: number
   name: string
   description: string | null
   imageUrl: string
+  imageCredit: ImageCredit | null
   region: Region
   priceLevel: 1 | 2 | 3
   tags: Tag[]

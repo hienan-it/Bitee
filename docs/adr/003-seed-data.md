@@ -17,3 +17,4 @@ P0-7 seeds the first 30 dishes and their tags (ROADMAP). SPEC §2 fixes the tag 
 - Adding or renaming a seeded dish means a new migration, never an edit to V2.
 - `SeedDataTest` pins the current shape (30 active dishes, every dish tagged, every tag used, placeholder images). P2-1 updates those expectations when the real catalogue lands.
 - Until P2-1, every card shows the same fallback image; that is intended and visible.
+- Update (P2-1a): V4 replaces most placeholders with credited Commons photos; the rules for real images are in [ADR 011](./011-dish-images-from-wikimedia-commons.md).

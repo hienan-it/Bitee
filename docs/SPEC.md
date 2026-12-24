@@ -35,7 +35,7 @@ Six tables. No user table — members join with a display name.
 
 | Table | Columns | Notes |
 |---|---|---|
-| `dish` | id, name, description, image_url, region, price_level, is_active | Seeded by Flyway migration (`R__` or `V` data script) |
+| `dish` | id, name, description, image_url, image_author, image_license, image_license_url, image_source_url, region, price_level, is_active | Seeded by Flyway migration (`R__` or `V` data script). The four `image_*` credit columns are null while the dish uses a placeholder (ADR 011) |
 | `tag` | id, name, type (`MEAL`, `TASTE`, `STYLE`) | |
 | `dish_tag` | dish_id, tag_id | PK (dish_id, tag_id) |
 | `room` | id, code, status (`OPEN`, `MATCHED`, `EXHAUSTED`, `EXPIRED`), filters (jsonb), shuffle_seed, matched_dish_id, created_at, expires_at | `code`: 6-char URL-safe, unique. Expires ~2h after creation |
@@ -79,7 +79,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 
 **Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
 
-**Shapes** (see ADR 005–007): room `{ code, status, filters, deckSize, members: [{ id, displayName, swipedCount, finished }], matchedDish, top3: [{ dish, likes }], createdAt, expiresAt }` (`matchedDish` null unless `MATCHED`, `top3` empty unless `EXHAUSTED`); deck = list of dishes; dish `{ id, name, description, imageUrl, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
+**Shapes** (see ADR 005–007): room `{ code, status, filters, deckSize, members: [{ id, displayName, swipedCount, finished }], matchedDish, top3: [{ dish, likes }], createdAt, expiresAt }` (`matchedDish` null unless `MATCHED`, `top3` empty unless `EXHAUSTED`); deck = list of dishes; dish `{ id, name, description, imageUrl, imageCredit: { author, license, licenseUrl, sourceUrl } | null, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
 
 **Errors** — body `{ code, message }`:
 
@@ -121,7 +121,7 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 
 | Question | Default until decided |
 |---|---|
-| Dish images: own photos, Unsplash, or AI-generated? | Placeholder image per dish; `image_url` points to `/images/placeholder-{slug}.jpg` |
+| Dish images: own photos, Unsplash, or AI-generated? | **Decided: Wikimedia Commons** photos with an allowed licence, credited on the card and the "Nguồn ảnh" screen (ADR 011). A dish without a suitable photo keeps `/images/placeholder-{slug}.jpg` |
 | Host | **Decided: Contabo VPS** (Ubuntu). The pipeline stays host-agnostic: any Ubuntu + Docker server reachable over SSH works (`docs/DEPLOY.md`) |
 | Domain | None yet: served over HTTP on the server IP. HTTPS once a domain is bought |
 | Object storage (R2/S3) for images | Not in Phase 0–1; serve static images from Nginx first |

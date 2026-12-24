@@ -1,16 +1,21 @@
 import { useCallback, useState } from 'react'
 import type { Room, RoomFilters } from './api/types'
+import { ImageCreditsScreen } from './credits/ImageCreditsScreen'
 import { FilterScreen } from './filters/FilterScreen'
 import { NO_FILTERS } from './filters/filters'
 import { ResultScreen } from './result/ResultScreen'
 import { clearSession, loadSession, saveSession, type StoredSession } from './session/storage'
 import { SwipeScreen } from './swipe/SwipeScreen'
 
-/** Solo flow: filters → swipe → result. A session in progress is resumed after a reload. */
+/**
+ * Solo flow: filters → swipe → result. A session in progress is resumed after a reload.
+ * The image credits screen is reached from the filter screen.
+ */
 function App() {
   const [session, setSession] = useState<StoredSession | null>(loadSession)
   const [finished, setFinished] = useState<Room | null>(null)
   const [filters, setFilters] = useState<RoomFilters>(NO_FILTERS)
+  const [showCredits, setShowCredits] = useState(false)
 
   const start = useCallback((next: StoredSession) => {
     saveSession(next)
@@ -39,8 +44,19 @@ function App() {
           onFinished={setFinished}
           onRestart={() => backToFilters()}
         />
+      ) : showCredits ? (
+        <ImageCreditsScreen onBack={() => setShowCredits(false)} />
       ) : (
-        <FilterScreen key={JSON.stringify(filters)} initialFilters={filters} onStarted={start} />
+        <>
+          <FilterScreen key={JSON.stringify(filters)} initialFilters={filters} onStarted={start} />
+          <button
+            type="button"
+            onClick={() => setShowCredits(true)}
+            className="mt-4 min-h-11 text-sm text-gray-500 underline"
+          >
+            Nguồn ảnh
+          </button>
+        </>
       )}
     </main>
   )
