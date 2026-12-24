@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Checks the seed migrations (V2, V4) produces a deck that is usable for the first release:
+ * Checks the seed migrations (V2, V4, V5) produces a deck that is usable for the first release:
  * enough dishes, every dish reachable through tag filters, and every image either a clearly
  * marked placeholder (SPEC §8) or a credited photo with an allowed licence (V4, ADR 011).
  */
@@ -20,11 +20,29 @@ class SeedDataTest extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    void seedsThirtyActiveDishes() {
+    void seedsAboutOneHundredActiveDishes() {
+        // 30 from V2 and 71 from V5 (ROADMAP P2-1b).
         Integer active = jdbc.queryForObject(
                 "SELECT count(*) FROM dish WHERE is_active", Integer.class);
 
-        assertThat(active).isEqualTo(30);
+        assertThat(active).isEqualTo(101);
+    }
+
+    @Test
+    void onlyDishesWithoutASuitablePhotoKeepAPlaceholder() {
+        // ADR 011: no Commons photo clearly shows these yet. Shrink this list as photos are found.
+        List<String> placeholders = jdbc.queryForList(
+                "SELECT name FROM dish WHERE image_url LIKE '/images/placeholder-%'", String.class);
+
+        assertThat(placeholders).containsExactlyInAnyOrder("Lẩu mắm", "Phở cuốn");
+    }
+
+    @Test
+    void everyRegionHasManyDishes() {
+        List<Integer> perRegion = jdbc.queryForList(
+                "SELECT count(*)::int FROM dish WHERE is_active GROUP BY region", Integer.class);
+
+        assertThat(perRegion).hasSize(4).allSatisfy(count -> assertThat(count).isGreaterThanOrEqualTo(10));
     }
 
     @Test

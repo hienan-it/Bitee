@@ -22,5 +22,6 @@ P2-1 replaces placeholder images with real ones (SPEC §8). The owner chose to s
 ## Consequences
 - `SeedDataTest` checks every dish is either a placeholder without credit or a `/images/dishes/*.webp` photo with an allowed licence, a Commons source page and a licence link, and that the file exists in `frontend/public`.
 - Adding a photo means: pick it, run the resize, add the file and a row in a new migration. The collection scripts are not part of the repository; the migration is the record.
-- P2-1a (this change) covers 28 of the 30 seeded dishes. Still placeholders: lẩu mắm and phở cuốn (no photo on Commons that clearly shows the dish). P2-1b adds ~70 dishes the same way.
-- To review by the owner: hột vịt lộn (balut photographed in the Philippines), bánh canh cua (dish plausible, author field unclear on Commons), cơm gà (busy table).
+- P2-1a (this change) covers 28 of the 30 seeded dishes. Still placeholders: lẩu mắm and phở cuốn (no photo on Commons that clearly shows the dish). P2-1b (V5) adds 71 dishes, each with a photo, for 101 in total.
+- To review by the owner: hột vịt lộn (balut photographed in the Philippines), bánh canh cua (dish plausible, author field unclear on Commons), cơm gà (busy table); from V5, gà luộc (cut, not a whole plated chicken), bánh mì xíu mại (sandwich photographed abroad), and five small originals (550–683 px wide: vịt quay, miến gà, nem lụi, bánh khoái, bánh cam), which look soft on large screens.
+- Photo files are about 70 KB on average (6.7 MB for 99 files); portrait originals stay portrait and the card crops them with `object-cover`.

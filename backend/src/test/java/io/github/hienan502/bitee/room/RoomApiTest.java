@@ -46,7 +46,7 @@ class RoomApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.memberToken").value(matchesPattern("[0-9a-f-]{36}")))
                 .andExpect(jsonPath("$.memberId").isNumber())
                 .andExpect(jsonPath("$.room.status").value("OPEN"))
-                .andExpect(jsonPath("$.room.deckSize").value(activeDishes()))
+                .andExpect(jsonPath("$.room.deckSize").value(Math.min(activeDishes(), Deck.MAX_CARDS)))
                 .andExpect(jsonPath("$.room.members", hasSize(1)))
                 .andExpect(jsonPath("$.room.members[0].displayName").value("An"))
                 .andExpect(jsonPath("$.room.members[0].finished").value(false));
@@ -84,7 +84,11 @@ class RoomApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.filters.tags[*]", contains((int) Math.min(cay, chua), (int) Math.max(cay, chua))))
                 .andExpect(jsonPath("$.filters.regions[*]", contains("CENTRAL", "SOUTH")))
-                .andExpect(jsonPath("$.deckSize").value(3))
+                .andExpect(jsonPath("$.deckSize").value(jdbc.queryForObject("""
+                        SELECT count(*) FROM dish d
+                        WHERE d.is_active AND d.region IN ('SOUTH', 'CENTRAL')
+                          AND EXISTS (SELECT 1 FROM dish_tag dt WHERE dt.dish_id = d.id AND dt.tag_id IN (?, ?))
+                        """, Integer.class, cay, chua)))
                 .andExpect(jsonPath("$.members", hasSize(1)));
     }
 
