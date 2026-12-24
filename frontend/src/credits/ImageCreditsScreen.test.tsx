@@ -27,7 +27,8 @@ describe('ImageCreditsScreen', () => {
     expect(pho.getByRole('link', { name: 'Nguồn' })).toHaveAttribute('href', PHOTO_CREDIT.sourceUrl)
 
     const chaCa = within(items[1])
-    expect(chaCa.getByText(/Không rõ tác giả · Public domain/)).toBeInTheDocument()
+    expect(chaCa.getByText('Không rõ tác giả')).toBeInTheDocument()
+    expect(chaCa.getByText('Public domain')).toBeInTheDocument()
     expect(chaCa.queryByRole('link', { name: 'Public domain' })).not.toBeInTheDocument()
   })
 
@@ -41,10 +42,22 @@ describe('ImageCreditsScreen', () => {
     expect(onBack).toHaveBeenCalled()
   })
 
-  it('says so when the list cannot be loaded', async () => {
-    fakeApi({ 'GET /dishes': () => ({ status: 503, body: { code: 'UNAVAILABLE', message: 'down' } }) })
+  it('offers a retry when the list cannot be loaded', async () => {
+    let fail = true
+    fakeApi({ 'GET /dishes': () => (fail ? 'network-error' : { body: DISHES }) })
     renderWithClient(<ImageCreditsScreen onBack={vi.fn()} />)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Không tải được danh sách ảnh')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được máy chủ')
+    fail = false
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('says so when no dish has a photo yet', async () => {
+    fakeApi({ 'GET /dishes': () => ({ body: [dish(3, 'Xôi xéo')] }) })
+    renderWithClient(<ImageCreditsScreen onBack={vi.fn()} />)
+
+    expect(await screen.findByText('Chưa có ảnh nào.')).toBeInTheDocument()
   })
 })

@@ -1,5 +1,10 @@
 import { useMatchingDishes } from '../api/queries'
 import { NO_FILTERS } from '../filters/filters'
+import { ErrorState } from '../ui/ErrorState'
+import { LoadingState } from '../ui/LoadingState'
+
+/** Links are 44 px tall so they are easy to tap (ROADMAP P2-2). */
+const LINK = 'inline-flex min-h-11 items-center underline'
 
 /**
  * Attribution for every dish photo (ADR 011): author, licence with a link to its text, and the
@@ -17,30 +22,26 @@ export function ImageCreditsScreen({ onBack }: { onBack: () => void }) {
         định dạng, không chỉnh sửa nội dung.
       </p>
 
-      {dishes.isPending && <p className="text-sm text-gray-500">Đang tải…</p>}
-      {dishes.isError && (
-        <p role="alert" className="text-sm text-red-700">
-          Không tải được danh sách ảnh. Thử lại sau nhé.
-        </p>
-      )}
+      {dishes.isPending && <LoadingState label="Đang tải danh sách ảnh…" />}
+      {dishes.isError && <ErrorState error={dishes.error} onRetry={() => dishes.refetch()} />}
+      {dishes.isSuccess && credited.length === 0 && <p className="text-sm text-gray-500">Chưa có ảnh nào.</p>}
 
       {credited.length > 0 && (
         <ul className="flex flex-col divide-y divide-gray-200">
           {credited.map(({ id, name, imageCredit: credit }) =>
             credit === null ? null : (
-              <li key={id} className="flex flex-col gap-0.5 py-2 text-sm">
+              <li key={id} className="flex flex-col pt-2 text-sm">
                 <span className="font-medium">{name}</span>
-                <span className="text-gray-600">
-                  {credit.author ?? 'Không rõ tác giả'} ·{' '}
+                <span className="text-gray-600">{credit.author ?? 'Không rõ tác giả'}</span>
+                <span className="flex flex-wrap gap-x-4">
                   {credit.licenseUrl ? (
-                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                    <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
                       {credit.license}
                     </a>
                   ) : (
-                    credit.license
-                  )}{' '}
-                  ·{' '}
-                  <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                    <span className="inline-flex min-h-11 items-center text-gray-600">{credit.license}</span>
+                  )}
+                  <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
                     Nguồn
                   </a>
                 </span>

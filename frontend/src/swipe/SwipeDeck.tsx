@@ -106,7 +106,7 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
         <div role="alert" className="flex flex-col items-center gap-2 text-center text-sm text-red-700">
           <p>{error.message}</p>
           {error.sessionOver && (
-            <button type="button" onClick={onRestart} className="rounded-lg border border-gray-300 px-4 py-2 text-gray-900">
+            <button type="button" onClick={onRestart} className="min-h-11 rounded-xl border border-gray-300 px-4 text-gray-900">
               Bắt đầu lại
             </button>
           )}

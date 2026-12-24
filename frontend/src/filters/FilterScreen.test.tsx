@@ -93,4 +93,16 @@ describe('FilterScreen', () => {
 
     expect(await screen.findByRole('button', { name: 'Cay' })).toBeInTheDocument()
   })
+
+  it('offers a retry when the matching count cannot be loaded', async () => {
+    let fail = true
+    filterApi({ 'GET /dishes*': () => (fail ? 'network-error' : { body: DECK }) })
+    renderWithClient(<FilterScreen onStarted={vi.fn()} />)
+
+    expect(await screen.findByText(/Không đếm được số món/)).toBeInTheDocument()
+    fail = false
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByText('3 món phù hợp')).toBeInTheDocument()
+  })
 })
