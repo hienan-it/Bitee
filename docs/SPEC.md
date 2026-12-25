@@ -94,6 +94,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | 409 | `ROOM_CLOSED` | New swipe in a room that is not `OPEN` |
 | 409 | `ROOM_EXPIRED` | New swipe after `expires_at` |
 | 404 | `NOT_FOUND` | Unknown path |
+| 429 | `RATE_LIMITED` | Too many room creations or swipes from one IP; `Retry-After` says when to retry (ADR 013) |
 | 4xx | status name (e.g. `METHOD_NOT_ALLOWED`) | Other client errors |
 | 500 | `INTERNAL_ERROR` | Anything unexpected (details only in server logs) |
 
@@ -114,7 +115,7 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 ## 7. Non-functional
 
 - Mobile-first UI; must work in mobile browsers (no app/PWA in MVP).
-- Basic rate limit on room creation and swipes (per IP), e.g. Bucket4j or a simple in-memory limiter.
+- Basic rate limit on room creation and swipes (per IP): in-memory token bucket, 20 rooms and 120 swipes per minute (ADR 013).
 - Actuator `/actuator/health` exposed for the deploy health check; structured JSON logs in prod.
 
 ## 8. Open decisions

@@ -13,7 +13,10 @@ import org.springframework.context.annotation.Import;
  * need it, because that forces a new context and a new container. {@code MockMvc} is configured
  * here for the same reason, so API tests share the context too.
  */
-@SpringBootTest
+// Tests send many writes from one address; the rate limit has its own test (RateLimitApiTest).
+@SpringBootTest(properties = {
+        "bitee.rate-limit.rooms-per-minute=100000",
+        "bitee.rate-limit.swipes-per-minute=100000"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public abstract class AbstractIntegrationTest {

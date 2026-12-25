@@ -37,6 +37,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-bitee}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bitee}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infra/.env}
+      # JSON logs, no banner (backend/src/main/resources/application-prod.properties, ADR 013).
+      SPRING_PROFILES_ACTIVE: prod
     depends_on:
       postgres:
         condition: service_healthy

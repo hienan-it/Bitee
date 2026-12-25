@@ -22,10 +22,11 @@ RUN addgroup -S bitee && adduser -S bitee -G bitee
 COPY --from=build --chown=bitee:bitee /workspace/app.jar app.jar
 USER bitee
 
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 
 HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=5 \
     CMD wget -qO- http://localhost:8080/actuator/health | grep -q '"status":"UP"' || exit 1
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+# JVM flags on the command line, not in JAVA_TOOL_OPTIONS: that variable makes the JVM print a
+# plain-text line before the JSON logs (ADR 013).
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
