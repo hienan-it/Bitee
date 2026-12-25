@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { DECK, TAG_GROUPS, room } from './test/fixtures'
 import { apiError, fakeApi } from './test/fakeApi'
@@ -115,5 +115,18 @@ describe('App', () => {
 
     await screen.findByRole('alert')
     expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
+  })
+
+  it('opens each screen at the top', async () => {
+    soloApi()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    renderWithClient(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Nguồn ảnh' }))
+    await screen.findByRole('heading', { name: 'Nguồn ảnh' })
+
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+    expect(scrollTo).toHaveBeenCalledTimes(2)
+    scrollTo.mockRestore()
   })
 })

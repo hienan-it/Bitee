@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Room, RoomFilters } from './api/types'
 import { ImageCreditsScreen } from './credits/ImageCreditsScreen'
 import { FilterScreen } from './filters/FilterScreen'
@@ -17,6 +17,12 @@ function App() {
   const [finished, setFinished] = useState<Room | null>(null)
   const [filters, setFilters] = useState<RoomFilters>(NO_FILTERS)
   const [showCredits, setShowCredits] = useState(false)
+  const view = finished ? 'result' : session ? 'swipe' : showCredits ? 'credits' : 'filters'
+
+  // A new screen starts at the top, not at the scroll position of the previous one.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [view])
 
   const start = useCallback((next: StoredSession) => {
     saveSession(next)
