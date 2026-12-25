@@ -88,6 +88,12 @@ jobs:
       - name: Smoke test through Nginx
         run: infra/smoke-test.sh http://localhost:8080
 
+      - name: Backend logs are JSON (prod profile)
+        run: |
+          docker compose -f infra/docker-compose.prod.yml logs --no-color --no-log-prefix backend > backend.log
+          test -s backend.log
+          jq -e -s 'length > 0 and all(.[]; has("@timestamp") and has("message"))' backend.log > /dev/null
+
       - name: Show container logs
         if: failure()
         run: docker compose -f infra/docker-compose.prod.yml logs --no-color --tail 200

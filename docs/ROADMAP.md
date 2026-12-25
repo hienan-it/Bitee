@@ -49,7 +49,7 @@ Solo-only launch. Group rooms are deferred to Phase 3, below — don't block thi
   - [x] **P2-1b ~70 more dishes** with photos, same rules (V5: 71 dishes, 101 in total).
   - [ ] **P2-1c Last two placeholders** — lẩu mắm and phở cuốn have no suitable Commons photo; owner's own photos or a later find.
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states. Code done (ADR 012); ticked once the owner has checked it on real phones.
-- [ ] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6).
+- [x] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6). ADR 013.
 - [ ] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only.
 
 ## Phase 3 — Realtime group rooms (post-launch, weeks 7–9)

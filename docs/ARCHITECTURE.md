@@ -245,8 +245,8 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | CI | GitHub Actions on every PR and on push to `main` / `version/**`: backend verify, frontend lint/test/build, Docker images built, started and smoke-tested through Nginx (P2-0) | ✅ `.github/workflows/ci.yml` |
 | CD | Tag `vX.Y.Z` on a `version/*` branch → images to GHCR → SSH to VPS → `infra/deploy.sh` (pull + `up --wait`) → health check from outside; manual redeploy/rollback by tag | ✅ live since `v0.0.1` (P0-6) · [DEPLOY](./DEPLOY.md) |
 | Health | `/actuator/health` (only endpoint exposed) | ✅ |
-| Abuse | Per-IP rate limit on room creation and swipes | 🛠 P2-3 |
-| Logs | Structured JSON logs in prod | 🛠 P2-3 |
+| Abuse | Per-IP rate limit on room creation and swipes, 429 `RATE_LIMITED` | ✅ P2-3 · ADR 013 |
+| Logs | Structured JSON logs (ECS) in the `prod` profile, checked in CI | ✅ P2-3 · ADR 013 |
 
 ## 9. Decisions & open questions
 
