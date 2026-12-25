@@ -92,4 +92,28 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
     expect(await screen.findByRole('group', { name: 'Vùng miền' })).toBeInTheDocument()
   })
+
+  it('offers a retry, not only a restart, when the session cannot be loaded for lack of network', async () => {
+    localStorage.setItem(SESSION_KEY, STORED)
+    let fail = true
+    soloApi({ 'GET /rooms/ABC234': () => (fail ? 'network-error' : { body: room() }) })
+    renderWithClient(<App />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được máy chủ')
+    expect(screen.getByRole('button', { name: 'Bắt đầu lại' })).toBeInTheDocument()
+    fail = false
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByRole('heading', { name: 'Phở bò' })).toBeInTheDocument()
+    expect(localStorage.getItem(SESSION_KEY)).toBe(STORED)
+  })
+
+  it('offers no retry when the session is gone for good', async () => {
+    localStorage.setItem(SESSION_KEY, STORED)
+    soloApi({ 'GET /rooms/ABC234': () => apiError(404, 'ROOM_NOT_FOUND') })
+    renderWithClient(<App />)
+
+    await screen.findByRole('alert')
+    expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument()
+  })
 })

@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { errorMessage } from '../api/messages'
 import { useDeck, useRoom } from '../api/queries'
 import type { Room } from '../api/types'
+import { ErrorState } from '../ui/ErrorState'
+import { LoadingState } from '../ui/LoadingState'
 import { SwipeDeck } from './SwipeDeck'
 
 interface SwipeScreenProps {
@@ -23,16 +24,18 @@ export function SwipeScreen({ code, memberId, memberToken, onFinished, onRestart
   }, [closedRoom, onFinished])
 
   if (room.isPending || deck.isPending || closedRoom) {
-    return <p className="text-gray-500">Đang tải món…</p>
+    return <LoadingState label="Đang tải món…" />
   }
   if (room.isError || deck.isError) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 text-center">
-        <p className="text-red-700">{errorMessage(room.error ?? deck.error)}</p>
-        <button type="button" onClick={onRestart} className="rounded-lg border border-gray-300 px-4 py-2">
-          Bắt đầu lại
-        </button>
-      </div>
+      <ErrorState
+        error={room.error ?? deck.error}
+        onRetry={() => {
+          if (room.isError) room.refetch()
+          if (deck.isError) deck.refetch()
+        }}
+        onRestart={onRestart}
+      />
     )
   }
 

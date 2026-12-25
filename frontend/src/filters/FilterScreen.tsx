@@ -6,6 +6,8 @@ import type { StoredSession } from '../session/storage'
 import { useStartSolo } from '../session/useStartSolo'
 import { REGION_LABELS } from '../swipe/labels'
 import { Chip } from './Chip'
+import { ErrorState } from '../ui/ErrorState'
+import { LoadingState } from '../ui/LoadingState'
 import { NO_FILTERS, toggle } from './filters'
 
 const GROUP_LABELS: Record<TagType, string> = {
@@ -37,17 +39,10 @@ export function FilterScreen({
   const anySelected = filters.tags.length > 0 || filters.regions.length > 0
 
   if (tags.isPending) {
-    return <p className="text-gray-500">Đang tải bộ lọc…</p>
+    return <LoadingState label="Đang tải bộ lọc…" />
   }
   if (tags.isError) {
-    return (
-      <div role="alert" className="flex flex-col items-center gap-3 text-center">
-        <p className="text-red-700">{errorMessage(tags.error)}</p>
-        <button type="button" onClick={() => tags.refetch()} className="rounded-lg border border-gray-300 px-4 py-2">
-          Thử lại
-        </button>
-      </div>
-    )
+    return <ErrorState error={tags.error} onRetry={() => tags.refetch()} />
   }
 
   return (
@@ -88,13 +83,22 @@ export function FilterScreen({
       </fieldset>
 
       <div className="flex flex-col gap-2">
-        <p className="text-center text-sm text-gray-600" aria-live="polite">
-          {count === undefined
-            ? ' '
-            : nothingMatches
-              ? 'Không có món nào hợp với lựa chọn này. Bỏ bớt vài lựa chọn nhé.'
-              : `${count} món phù hợp`}
-        </p>
+        {matching.isError && count === undefined ? (
+          <p className="text-center text-sm text-gray-600">
+            Không đếm được số món.{' '}
+            <button type="button" onClick={() => matching.refetch()} className="min-h-11 px-1 underline">
+              Thử lại
+            </button>
+          </p>
+        ) : (
+          <p className="text-center text-sm text-gray-600" aria-live="polite">
+            {count === undefined
+              ? ' '
+              : nothingMatches
+                ? 'Không có món nào hợp với lựa chọn này. Bỏ bớt vài lựa chọn nhé.'
+                : `${count} món phù hợp`}
+          </p>
+        )}
         <button
           type="button"
           disabled={startSolo.isPending || nothingMatches}

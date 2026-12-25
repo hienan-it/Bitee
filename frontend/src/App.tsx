@@ -3,6 +3,7 @@ import type { Room, RoomFilters } from './api/types'
 import { ImageCreditsScreen } from './credits/ImageCreditsScreen'
 import { FilterScreen } from './filters/FilterScreen'
 import { NO_FILTERS } from './filters/filters'
+import { OfflineBanner } from './ui/OfflineBanner'
 import { ResultScreen } from './result/ResultScreen'
 import { clearSession, loadSession, saveSession, type StoredSession } from './session/storage'
 import { SwipeScreen } from './swipe/SwipeScreen'
@@ -33,6 +34,7 @@ function App() {
 
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-sm flex-col items-center justify-center px-4 py-6">
+      <OfflineBanner />
       {finished ? (
         <ResultScreen room={finished} onStarted={start} onChangeFilters={backToFilters} />
       ) : session ? (

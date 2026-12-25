@@ -12,6 +12,11 @@ const MESSAGES: Record<string, string> = {
 
 const FALLBACK = 'Có lỗi xảy ra. Thử lại sau nhé.'
 
+/** Worth trying again: no response, or a server-side failure. Client errors will fail the same way. */
+export function isRetryable(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.code === 'NETWORK_ERROR' || error.status >= 500
+}
+
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? (MESSAGES[error.code] ?? FALLBACK) : FALLBACK
 }

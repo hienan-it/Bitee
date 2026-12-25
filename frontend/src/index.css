@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+/* No double-tap zoom delay on buttons; the page can still be pinch-zoomed. */
+button {
+  touch-action: manipulation;
+}
