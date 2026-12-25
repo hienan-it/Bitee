@@ -6,6 +6,14 @@ Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish car
 
 Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list, [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the project overview and architecture, [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) for branches and releases, and [`docs/releases/`](./docs/releases/) for each version's progress and plan.
 
+## Screenshots
+
+| Filters | Swipe | Match | Image credits |
+|---|---|---|---|
+| ![Filter screen](./docs/screenshots/1-filters.webp) | ![Swiping a dish card](./docs/screenshots/2-swipe.webp) | ![The Match](./docs/screenshots/3-match.webp) | ![Image credits](./docs/screenshots/4-credits.webp) |
+
+Demo (filters → swipe → Match): [`docs/screenshots/demo.webp`](./docs/screenshots/demo.webp). Dish photos are from Wikimedia Commons, credited in the app (see [Image credits](#image-credits)).
+
 ## Stack
 
 | Part | Tech |

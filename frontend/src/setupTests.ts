@@ -12,3 +12,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
+
+// jsdom has no scrolling; App scrolls to the top on every screen change.
+window.scrollTo = () => {}
