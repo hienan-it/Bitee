@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml/badge.svg)](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml)
 
-Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Launches solo-first; group rooms (2-6 people over a shared invite link) ship as a fast-follow after v1.0.0 — see `docs/ROADMAP.md`.
+Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Solo-first: the next versions add a basket of dishes to consider, a link to find a place to eat, home recipes, and taste-based decks; group rooms (2-6 people over a shared invite link) come later — see `docs/ROADMAP.md`.
 
 Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list, [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the project overview and architecture, [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) for branches and releases, and [`docs/releases/`](./docs/releases/) for each version's progress and plan.
 

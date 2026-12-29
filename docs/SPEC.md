@@ -4,15 +4,18 @@ Source of truth for scope. The planning doc ("Bitee - Kế hoạch dự án") is
 
 ## 1. Product
 
-Helps one person (and later, a group of 2–6) decide what to eat in under 2 minutes by swiping Vietnamese dish cards.
+Helps one person (and later, a group of 2–6) decide what to eat in under 2 minutes by swiping Vietnamese dish cards, then go and eat it.
 
-**v1.0.0 launch ships solo only.** Group rooms (invite link, multiple real-time members) are designed below (data model, API, WebSocket) but are built and released as a fast-follow right after launch, not before it — see `docs/ROADMAP.md`.
+**Solo comes first.** v1.0.0 is live with the swipe only; the next versions complete the journey around it (ADR 014). Group rooms (invite link, multiple real-time members) are designed below but deferred until the solo app works well — see `docs/ROADMAP.md`.
 
 Core loop:
-1. Play solo, or — once group rooms ship post-launch — create a room and share the invite link.
-2. Everyone in the room swipes the same deck: right = like, left = skip. (Solo = a room with one member.)
-3. The first dish liked by **all** members is the Match, shown at once. For solo, this means your first right-swipe ends the session with that dish.
-4. If the deck runs out with no Match, show the top 3 most-liked dishes.
+1. **Before**: choose to eat out or cook (v1.2.0). The deck is built from your taste, the meal and what you ate recently (v1.3.0; until then: tag filters and a shuffle).
+2. **Swipe** dish cards: left = pass, up = consider, right = choose, each also a button. Cards are always dishes, never restaurants. (Solo = a room with one member.)
+3. **Basket**: up to 5 dishes to consider. Remove some, choose one, or spin a wheel. It empties after a choice or on the next day; the last 3 baskets can be restored.
+4. The chosen dish is the **Match** (v1.1.0; in v1.0.0 the first right-swipe is the Match).
+5. **After**: find a place on Google Maps (v1.1.0), or open the recipe and complete the meal with a soup and a vegetable (v1.2.0). On the next visit, say whether you ate it and liked it (v1.3.0).
+
+Group rooms (deferred): everyone swipes the same deck and the first dish liked by **all** members is the Match; if the deck runs out, show the top 3. This rule is to be revisited before Phase 3 starts.
 
 ### In MVP (v1.0.0, solo)
 - ~100 Vietnamese dishes with image and tags (region, soup/dry, spicy, price level, meal)
@@ -20,14 +23,17 @@ Core loop:
 - Match on first like / fallback result: top 3 most-liked if the deck runs out
 - No sign-up
 
-### Launching after v1.0.0 (not blocking launch)
-- Group rooms — invite link, join with a temporary display name, member token, realtime WebSocket updates across members, concurrency test on simultaneous likes. Already designed in §2–§6 below; see `docs/ROADMAP.md` Phase 3.
-- Visual design (v1.2.0) — the owner-approved Figma design applied to every screen, solo and group. Until then the UI is plain and functional. See `docs/ROADMAP.md` Phase 4.
+### After v1.0.0, in order
+- Decide and find a place (v1.1.0) — three decisions, basket, wheel, Google Maps link. ROADMAP Phase 5.
+- Cook at home (v1.2.0) — mode switch, recipes, meal suggestion. ROADMAP Phase 7.
+- Taste and history (v1.3.0) — taste profile, context, meal history, ranked deck. Kept in `localStorage`. ROADMAP Phase 6.
+- Visual design (v1.4.0) — the owner-approved Figma design applied to every solo screen. Until then the UI is plain and functional. ROADMAP Phase 4.
+- Group rooms (deferred) — invite link, join with a temporary display name, member token, realtime WebSocket updates across members, concurrency test on simultaneous likes. Already designed in §2–§6 below; see `docs/ROADMAP.md` Phase 3.
 
 ### Not in MVP
-Google login, history, favourites, personalised suggestions, AI chat box ("trời mưa, muốn ăn gì nóng"), PWA/native app.
+Google login, history synced across devices, AI chat box ("trời mưa, muốn ăn gì nóng"), PWA/native app.
 
-"Explore nearby restaurants" (location-based list of restaurants serving the swiped dish, with ratings) is also out of MVP — see `docs/ROADMAP.md` "After MVP" for details.
+A restaurant list inside the app (location-based, with ratings) is also out: v1.1.0 links to Google Maps instead — see `docs/ROADMAP.md` "After MVP" for details.
 
 ## 2. Data model
 
@@ -54,6 +60,16 @@ Solo mode reuses the same model: a solo session is a room with one member (simpl
 
 ## 4. Match logic
 
+### Solo: consider and choose (from v1.1.0, P5-1)
+- Pass and consider are swipes (`liked=false` / `liked=true`); neither ends the session. If the basket is full, no swipe is sent.
+- The basket (max 5) and the last 3 previous baskets are client state in `localStorage` (rules in ADR 014). The server does not know them or enforce the limit.
+- When the deck runs out the room becomes `EXHAUSTED`; choosing from the basket is still possible.
+- Choose, in one transaction holding the room row lock: the dish must be active (it may come from an earlier basket, so it need not be in this room's deck) and the room not expired → `UPDATE room SET status='MATCHED', matched_dish_id=? WHERE id=? AND status IN ('OPEN','EXHAUSTED')`. Choosing the same dish again returns the current state; another dish after that is `ROOM_CLOSED`.
+- If the current room is closed or expired, the client creates a new one and chooses there. With two modes (v1.2.0) each mode has its own room.
+
+### Group: liked by all (deferred, Phase 3)
+Until P5-1 ships, solo rooms use this rule too.
+
 On a like (`POST /rooms/{code}/swipes`, `liked=true`), in one transaction:
 1. Insert swipe; on unique-constraint conflict treat as already recorded (idempotent).
 2. Count likes for `(room, dish)` and members in the room.
@@ -75,6 +91,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | POST | `/rooms/{code}/members` | Body `{ displayName }` → `{ memberToken }` |
 | GET | `/rooms/{code}` | Room state: status, members + progress, match/result |
 | GET | `/rooms/{code}/deck` | Ordered dish cards |
+| POST | `/rooms/{code}/pick` | **Planned, P5-1.** Body `{ dishId }`; header `X-Member-Token` → 200 room state, `MATCHED` |
 | POST | `/rooms/{code}/swipes` | Body `{ dishId, liked }`; header `X-Member-Token` → 200 room state (same as `GET /rooms/{code}`). Repeating a swipe returns the current state |
 
 **Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
@@ -89,6 +106,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | 400 | `INVALID_PARAMETER` | Unparseable/missing parameter or malformed body |
 | 400 | `NO_DISHES` | Room filters match no active dish |
 | 400 | `DISH_NOT_IN_DECK` | Swiped dish is not a card of the room |
+| 400 | `UNKNOWN_DISH` | Planned, P5-1: chosen dish does not exist or is not active |
 | 403 | `NOT_A_MEMBER` | `X-Member-Token` unknown or of another room |
 | 404 | `ROOM_NOT_FOUND` | No room with that code |
 | 409 | `ROOM_CLOSED` | New swipe in a room that is not `OPEN` |
@@ -124,6 +142,8 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 |---|---|
 | Dish images: own photos, Unsplash, or AI-generated? | **Decided: Wikimedia Commons** photos with an allowed licence, credited on the card and the "Nguồn ảnh" screen (ADR 011). A dish without a suitable photo keeps `/images/placeholder-{slug}.jpg` |
 | Host | **Decided: Contabo VPS** (Ubuntu). The pipeline stays host-agnostic: any Ubuntu + Docker server reachable over SSH works (`docs/DEPLOY.md`) |
-| Domain | None yet: served over HTTP on the server IP. HTTPS once a domain is bought |
+| Domain | None yet: served over HTTP on the server IP. HTTPS once a domain is bought. Needed before browser geolocation can be used |
+| Finding a place to eat | **Decided: Google Maps search link**, no API key (ADR 014) |
+| Recipe source | Owner provides them for now, source recorded; long-term source open |
 | Object storage (R2/S3) for images | Not in Phase 0–1; serve static images from Nginx first |
-| Visual design (colors, type, components, screens) | Owner designs and approves it in Figma; applied in v1.2.0 (ROADMAP Phase 4). Until then: plain, functional UI with Tailwind defaults |
+| Visual design (colors, type, components, screens) | Owner designs and approves it in Figma; applied in v1.4.0 (ROADMAP Phase 4). Until then: plain, functional UI with Tailwind defaults |

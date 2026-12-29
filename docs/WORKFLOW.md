@@ -34,8 +34,10 @@ gitGraph
 | 0.0.1 | `version/0.0.1` | P0-6 (CD) | `v0.0.1` |
 | 0.1.0 | `version/0.1.0` | Phase 1 (solo swiping) | `v0.1.0` |
 | 1.0.0 | `version/1.0.0` | Phase 2 (polish & launch) | `v1.0.0` |
-| 1.1.0 | `version/1.1.0` | Phase 3 (group rooms) | `v1.1.0` |
-| 1.2.0 | `version/1.2.0` | Phase 4 (Figma design) | `v1.2.0` |
+| 1.1.0 | `version/1.1.0` | Phase 5 (decide and find a place) | `v1.1.0` |
+| 1.2.0 | `version/1.2.0` | Phase 7 (cook at home) | `v1.2.0` |
+| 1.3.0 | `version/1.3.0` | Phase 6 (taste and history) | `v1.3.0` |
+| 1.4.0 | `version/1.4.0` | Phase 4 (Figma design) | `v1.4.0` |
 
 Each version has its own progress & plan file in [`docs/releases/`](./releases/), created when the version starts.
 
