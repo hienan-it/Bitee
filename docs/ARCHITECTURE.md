@@ -10,9 +10,9 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 |---|---|
 | What | Tinder-style "what should we eat?" web app for Vietnamese dishes |
 | Goal | Help one person (later a group of 2–6) pick a dish in under 2 minutes |
-| Core loop | Swipe right = like, left = skip. Solo: first like is the Match. Group: first dish liked by **every** member is the Match. Deck runs out → top 3 most-liked |
+| Core loop | Swipe right = like, left = skip. Solo: first like is the Match (from `v1.1.0`: left = pass, up = consider, right = choose; the chosen dish is the Match). Group (deferred): first dish liked by **every** member is the Match. Deck runs out → top 3 most-liked |
 | Users | Anonymous — no sign-up, no user table. Members are identified by a per-room session token |
-| Launch scope | `v1.0.0` = solo only. Group rooms (realtime) = `v1.1.0` fast-follow. Figma design applied = `v1.2.0` |
+| Launch scope | `v1.0.0` = solo only. Next: decide and find a place = `v1.1.0`, cook at home = `v1.2.0`, taste and history = `v1.3.0`, Figma design = `v1.4.0`. Group rooms (realtime) deferred (ADR 014) |
 | Nature | Personal side project & portfolio piece: code quality, tests and docs matter as much as features |
 | Languages | Code, docs, commits in English; UI copy in Vietnamese |
 
@@ -232,7 +232,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 - Function components + hooks; server state in TanStack Query; no global store unless needed.
 - API calls live in `frontend/src/api/`; swipe gestures with `motion`; STOMP client with `@stomp/stompjs` (group rooms only).
 - Mobile-first: design at 375 px width first.
-- Visual design: plain and functional (Tailwind defaults) through `v1.1.0`; the owner-approved Figma design is applied in `v1.2.0` via Tailwind theme tokens and shared components (ROADMAP Phase 4).
+- Visual design: plain and functional (Tailwind defaults) through `v1.3.0`; the owner-approved Figma design is applied in `v1.4.0` via Tailwind theme tokens and shared components (ROADMAP Phase 4).
 - Solo screens (✅ `v0.1.0`): filters → swipe deck → result (Match or top 3), no router yet (ADR 008, 009). Group (🛠 Phase 3): invite link `/r/{code}` → join with display name (member token in `localStorage`).
 
 ## 8. Quality, delivery & operations
@@ -253,7 +253,7 @@ STOMP over `/ws`, subscribe `/topic/rooms/{code}`, events `{ type, payload }`: `
 | Topic | Decision / default | Where |
 |---|---|---|
 | Spring Boot version | 4.x (Initializr no longer serves 3.x) | ADR 001 |
-| Group rooms timing | After `v1.0.0` (Phase 3) | ROADMAP |
+| Group rooms timing | Deferred until the solo journey is complete (Phase 3) | ADR 014 |
 | Dish images | Placeholders `/images/placeholder-{slug}.jpg` until decided | SPEC §8 |
 | Hosting | Contabo VPS (Ubuntu) over SSH; HTTP on the IP until a domain exists | SPEC §8, DEPLOY |
 | Object storage | Not before Phase 2; Nginx serves static images | SPEC §8 |

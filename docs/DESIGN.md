@@ -1,6 +1,6 @@
 # Bitee — Design
 
-Source of truth for the visual design. The owner designs and approves it in Figma; it is applied to the app in `v1.2.0` (ROADMAP Phase 4). Until then the UI stays plain and functional, and no visual identity is invented in code.
+Source of truth for the visual design. The owner designs and approves it in Figma; it is applied to the app in `v1.4.0` (ROADMAP Phase 4). Until then the UI stays plain and functional, and no visual identity is invented in code.
 
 ## Status
 
@@ -18,14 +18,21 @@ Each screen at 375px, with its Figma frame link once available.
 
 | Screen | Figma frame | Implemented in |
 |---|---|---|
-| Filter (before swiping) | — | P4-4 |
-| Swipe deck | — | P4-4 |
-| Match | — | P4-4 |
-| Top-3 result (deck exhausted) | — | P4-4 |
-| Create / join room | — | P4-5 |
-| Waiting room + member progress | — | P4-5 |
-| Room expired | — | P4-5 |
-| Loading / empty / error states | — | P4-4, P4-5 |
+| Taste profile | — | P4-4 |
+| Filter / context (before swiping) | — | P4-4 |
+| Swipe deck (mode switch, basket icon, card flying into it) | — | P4-4 |
+| Choose confirmation | — | P4-4 |
+| Basket | — | P4-4 |
+| Previous baskets | — | P4-4 |
+| Wheel | — | P4-4 |
+| Match + find a place | — | P4-4 |
+| Recipe | — | P4-4 |
+| Meal suggestion | — | P4-4 |
+| Meal follow-up | — | P4-4 |
+| Create / join room | — | P4-5 (deferred) |
+| Waiting room + member progress | — | P4-5 (deferred) |
+| Room expired | — | P4-5 (deferred) |
+| Loading / empty / error states | — | P4-4 |
 
 ## Tokens
 

@@ -1,6 +1,6 @@
 # CLAUDE.md — Bitee
 
-Tinder-style "what should we eat?" web app for Vietnamese dishes. Solo or group rooms (2–6 people) swipe the same deck; the first dish everyone likes is a **Match**. Personal side project and portfolio piece — code quality, tests and README matter as much as features.
+Tinder-style "what should we eat?" web app for Vietnamese dishes. One person swipes a deck, chooses a dish (the **Match**), then finds a place to eat it or cooks it. Group rooms (2–6 people) are deferred until the solo journey is complete (ADR 014). Personal side project and portfolio piece — code quality, tests and README matter as much as features.
 
 Read these before starting any task:
 - `docs/SPEC.md` — product scope, data model, Match logic, API contract
@@ -18,7 +18,7 @@ Read these before starting any task:
 | Tests | JUnit 5, Testcontainers (Postgres), MockMvc; Vitest + Testing Library on the frontend |
 | Infra | Docker Compose, Nginx, GitHub Actions → VPS over SSH |
 
-No Redis, no auth, no user table in the MVP. Do not add dependencies outside this list without asking.
+No Redis, no auth, no user table in the MVP; basket, taste and history stay in `localStorage`. Cards are always dishes, never restaurants. Do not add dependencies outside this list without asking.
 
 ## Repo layout
 
@@ -75,10 +75,10 @@ Máy Ubuntu vào mạng công ty qua `eno1` (802.1x), LAN `192.168.10.0/24`, DNS
 
 - Every member of a room sees the **same card order**: shuffle once with a seed stored on the room.
 - `swipe` has a unique constraint on `(room_id, member_id, dish_id)`; a duplicate swipe is idempotent, not an error.
-- Match check runs in the same transaction as the like, and a room can match **at most once** (guard on `room.status = OPEN`, use a conditional update or row lock). This is the core concurrency story of the project — cover it with an integration test that fires concurrent likes.
+- The Match is decided in the same transaction as the like (or, from P5-1, the solo choice), and a room can match **at most once** (guard on `room.status = OPEN`, use a conditional update or row lock). This is the core concurrency story of the project — cover it with an integration test that fires concurrent likes (and choices).
 
 ## Working style
 
 - Small, reviewable steps. If a task looks bigger than ~half a day, propose splitting it first.
 - When a decision isn't covered by SPEC, pick the simplest option, note it in a short ADR under `docs/adr/`, and mention it in your summary.
-- Don't invent dish data or image URLs pretending they're real; use clearly marked placeholders until real assets exist.
+- Don't invent dish data, recipes or image URLs pretending they're real; use clearly marked placeholders until real assets exist.
