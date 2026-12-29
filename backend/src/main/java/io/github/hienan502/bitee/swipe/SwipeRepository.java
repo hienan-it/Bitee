@@ -27,7 +27,5 @@ public interface SwipeRepository extends JpaRepository<Swipe, Long> {
 
     boolean existsByRoomIdAndMemberIdAndDishId(long roomId, long memberId, long dishId);
 
-    long countByRoomIdAndDishIdAndLikedTrue(long roomId, long dishId);
-
     long countByMemberId(long memberId);
 }

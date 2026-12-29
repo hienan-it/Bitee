@@ -68,7 +68,7 @@ Solo mode reuses the same model: a solo session is a room with one member (simpl
 - If the current room is closed or expired, the client creates a new one and chooses there. With two modes (v1.2.0) each mode has its own room.
 
 ### Group: liked by all (deferred, Phase 3)
-Until P5-1 ships, solo rooms use this rule too.
+Not in the code since P5-1: a like never makes a Match until group rooms return.
 
 On a like (`POST /rooms/{code}/swipes`, `liked=true`), in one transaction:
 1. Insert swipe; on unique-constraint conflict treat as already recorded (idempotent).
@@ -91,7 +91,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | POST | `/rooms/{code}/members` | Body `{ displayName }` → `{ memberToken }` |
 | GET | `/rooms/{code}` | Room state: status, members + progress, match/result |
 | GET | `/rooms/{code}/deck` | Ordered dish cards |
-| POST | `/rooms/{code}/pick` | **Planned, P5-1.** Body `{ dishId }`; header `X-Member-Token` → 200 room state, `MATCHED` |
+| POST | `/rooms/{code}/pick` | Body `{ dishId }`; header `X-Member-Token` → 200 room state, `MATCHED` |
 | POST | `/rooms/{code}/swipes` | Body `{ dishId, liked }`; header `X-Member-Token` → 200 room state (same as `GET /rooms/{code}`). Repeating a swipe returns the current state |
 
 **Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
@@ -106,11 +106,11 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | 400 | `INVALID_PARAMETER` | Unparseable/missing parameter or malformed body |
 | 400 | `NO_DISHES` | Room filters match no active dish |
 | 400 | `DISH_NOT_IN_DECK` | Swiped dish is not a card of the room |
-| 400 | `UNKNOWN_DISH` | Planned, P5-1: chosen dish does not exist or is not active |
+| 400 | `UNKNOWN_DISH` | Chosen dish does not exist or is not active |
 | 403 | `NOT_A_MEMBER` | `X-Member-Token` unknown or of another room |
 | 404 | `ROOM_NOT_FOUND` | No room with that code |
-| 409 | `ROOM_CLOSED` | New swipe in a room that is not `OPEN` |
-| 409 | `ROOM_EXPIRED` | New swipe after `expires_at` |
+| 409 | `ROOM_CLOSED` | New swipe in a room that is not `OPEN`, or choosing another dish after the Match |
+| 409 | `ROOM_EXPIRED` | New swipe or choice after `expires_at` |
 | 404 | `NOT_FOUND` | Unknown path |
 | 429 | `RATE_LIMITED` | Too many room creations or swipes from one IP; `Retry-After` says when to retry (ADR 013) |
 | 4xx | status name (e.g. `METHOD_NOT_ALLOWED`) | Other client errors |
@@ -133,7 +133,7 @@ Clients send swipes over REST, not STOMP — simpler to test and retry. On recon
 ## 7. Non-functional
 
 - Mobile-first UI; must work in mobile browsers (no app/PWA in MVP).
-- Basic rate limit on room creation and swipes (per IP): in-memory token bucket, 20 rooms and 120 swipes per minute (ADR 013).
+- Basic rate limit on room creation and swipes (per IP): in-memory token bucket, 20 rooms and 120 swipes or choices per minute (ADR 013).
 - Actuator `/actuator/health` exposed for the deploy health check; structured JSON logs in prod.
 
 ## 8. Open decisions

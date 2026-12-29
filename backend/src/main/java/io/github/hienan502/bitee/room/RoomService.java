@@ -112,10 +112,11 @@ public class RoomService {
                         swipes.getOrDefault(m.getId(), 0L).intValue(), m.getFinishedAt() != null))
                 .toList();
 
-        // Matched and liked dishes are always deck cards: swipes are only accepted for deck cards.
+        // Liked dishes are always deck cards; the Match may come from an earlier basket (ADR 014).
         Map<Long, DishResponse> cards = deck.stream()
                 .collect(Collectors.toMap(DishResponse::id, Function.identity()));
-        DishResponse matched = room.getMatchedDishId() == null ? null : cards.get(room.getMatchedDishId());
+        DishResponse matched = room.getMatchedDishId() == null ? null
+                : dishService.getDish(room.getMatchedDishId());
         List<RoomResponse.RankedDish> top3 = room.getStatus() != RoomStatus.EXHAUSTED ? List.of()
                 : rooms.findTopLiked(room.getId()).stream()
                         .map(d -> new RoomResponse.RankedDish(cards.get(d.getDishId()), (int) d.getLikes()))

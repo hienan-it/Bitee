@@ -23,7 +23,7 @@ import io.github.hienan502.bitee.room.RoomService;
 import io.github.hienan502.bitee.room.RoomStatus;
 
 /**
- * Fires likes at the same room at the same time (CLAUDE.md "Things that must stay correct").
+ * Fires choices and swipes at the same room at the same time (CLAUDE.md "Things that must stay correct").
  * Solo version: one member, many cards; group rooms get their own test in P3-4.
  */
 class ConcurrentSwipeTest extends AbstractIntegrationTest {
@@ -40,7 +40,7 @@ class ConcurrentSwipeTest extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    void concurrentLikesOnDifferentCardsMatchExactlyOnce() throws Exception {
+    void concurrentChoicesOfDifferentDishesMatchExactlyOnce() throws Exception {
         CreateRoomResponse room = roomService.createSoloRoom(null, RoomFilters.NONE);
         List<Long> cards = roomService.getDeck(room.code()).stream().map(DishResponse::id).limit(THREADS).toList();
 
@@ -52,8 +52,8 @@ class ConcurrentSwipeTest extends AbstractIntegrationTest {
         assertThat(outcomes).filteredOn(o -> o == Outcome.CLOSED).hasSize(THREADS - 1);
         RoomResponse after = roomService.getRoom(room.code());
         assertThat(after.status()).isEqualTo(RoomStatus.MATCHED);
-        assertThat(cards).contains(after.matchedDish().id());
-        assertThat(swipeRows(room.code())).isEqualTo(1);
+        int winner = outcomes.indexOf(Outcome.MATCHED_BY_ME);
+        assertThat(after.matchedDish().id()).isEqualTo(cards.get(winner));
     }
 
     @Test
@@ -66,13 +66,13 @@ class ConcurrentSwipeTest extends AbstractIntegrationTest {
                         swipeService.swipe(room.code(), room.memberToken(), dish, true))
                 .toList());
 
-        assertThat(results).allSatisfy(r -> assertThat(r.status()).isEqualTo(RoomStatus.MATCHED));
+        assertThat(results).allSatisfy(r -> assertThat(r.members().getFirst().swipedCount()).isEqualTo(1));
         assertThat(swipeRows(room.code())).isEqualTo(1);
     }
 
     private Outcome attempt(CreateRoomResponse room, long dish) {
         try {
-            RoomResponse after = swipeService.swipe(room.code(), room.memberToken(), dish, true);
+            RoomResponse after = swipeService.pick(room.code(), room.memberToken(), dish);
             return after.matchedDish().id() == dish ? Outcome.MATCHED_BY_ME : Outcome.OTHER;
         } catch (RoomClosedException e) {
             return Outcome.CLOSED;

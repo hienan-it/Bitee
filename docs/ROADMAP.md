@@ -59,7 +59,7 @@ Solo-only launch. Group rooms are deferred to Phase 3 — don't block this phase
 
 Direction change: complete the journey for one person before group rooms ([ADR 014](./adr/014-solo-journey-before-groups.md)). Phases are listed in build order; their numbers are stable IDs, not the order.
 
-- [ ] **P5-1 Choose API** — a solo like no longer ends the session; `POST /rooms/{code}/pick` turns any active dish into the Match (SPEC §4).
+- [x] **P5-1 Choose API** — a solo like no longer ends the session; `POST /rooms/{code}/pick` turns any active dish into the Match (SPEC §4).
   Done when: tests cover choosing, repeating the choice, a dish outside the deck, an unknown or inactive dish, choosing after the deck ran out, and concurrent choices → exactly one Match.
 - [ ] **P5-2 Three decisions** — swipe left / up / right, the ✕ + ✓ buttons, arrow keys, confirmation on choose, a short first-time hint. No page scroll or pull-to-refresh while dragging a card.
 - [ ] **P5-3 Basket** — up to 5 dishes, card flies into the basket icon, open / remove / choose, full-basket case, survives a reload. Respects reduced motion.

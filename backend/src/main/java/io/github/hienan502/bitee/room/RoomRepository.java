@@ -22,11 +22,12 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
     @Query("select r from Room r where r.code = :code")
     Optional<Room> findByCodeForUpdate(@Param("code") String code);
 
-    /** {@code OPEN → MATCHED}. Returns 1 only for the call that made the match; a room matches at most once. */
+    /** {@code OPEN | EXHAUSTED → MATCHED}. Returns 1 only for the call that made the Match; a room matches at most once. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("""
             update Room r set r.status = io.github.hienan502.bitee.room.RoomStatus.MATCHED, r.matchedDishId = :dishId
-            where r.id = :roomId and r.status = io.github.hienan502.bitee.room.RoomStatus.OPEN
+            where r.id = :roomId and r.status in (io.github.hienan502.bitee.room.RoomStatus.OPEN,
+                io.github.hienan502.bitee.room.RoomStatus.EXHAUSTED)
             """)
     int markMatched(@Param("roomId") long roomId, @Param("dishId") long dishId);
 

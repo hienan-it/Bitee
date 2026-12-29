@@ -74,6 +74,12 @@ class RateLimitApiTest {
         swipe("203.0.113.5", code, token, dishId)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
+        // Choosing shares the swipe limit.
+        mvc.perform(post("/api/v1/rooms/{code}/pick", code).with(from("203.0.113.5"))
+                        .header("X-Member-Token", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"dishId\": %d }".formatted(dishId)))
+                .andExpect(status().isTooManyRequests());
     }
 
     private ResultActions createRoom(String ip) throws Exception {

@@ -38,15 +38,15 @@ describe('SwipeDeck', () => {
     expect(calls[0].body).toEqual({ dishId: 11, liked: false })
   })
 
-  it('finishes with the room once the server reports a Match', async () => {
+  it('chooses the dish on a like and finishes with the Match', async () => {
     const matched = room({ status: 'MATCHED', matchedDish: DECK[0] })
-    const calls = fakeApi({ 'POST /rooms/ABC234/swipes': () => ({ body: matched }) })
+    const calls = fakeApi({ 'POST /rooms/ABC234/pick': () => ({ body: matched }) })
     const { onFinished } = renderDeck()
 
     fireEvent.click(screen.getByRole('button', { name: 'Thích' }))
 
     await waitFor(() => expect(onFinished).toHaveBeenCalledWith(matched))
-    expect(calls[0].body).toEqual({ dishId: 11, liked: true })
+    expect(calls[0].body).toEqual({ dishId: 11 })
   })
 
   it('swipes with the arrow keys', async () => {
@@ -81,7 +81,7 @@ describe('SwipeDeck', () => {
   })
 
   it('stops and offers a restart when the session is over on the server', async () => {
-    fakeApi({ 'POST /rooms/ABC234/swipes': () => apiError(409, 'ROOM_EXPIRED') })
+    fakeApi({ 'POST /rooms/ABC234/pick': () => apiError(409, 'ROOM_EXPIRED') })
     const { onRestart } = renderDeck()
 
     fireEvent.click(screen.getByRole('button', { name: 'Thích' }))

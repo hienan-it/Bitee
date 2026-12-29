@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getDishes, getTags } from './dishes'
-import { createRoom, getDeck, getRoom, swipe } from './rooms'
+import { createRoom, getDeck, getRoom, pick, swipe } from './rooms'
 import type { RoomFilters } from './types'
 
 export const roomKeys = {
@@ -37,6 +37,14 @@ export function useCreateRoom() {
   return useMutation({
     mutationFn: createRoom,
     onSuccess: (created) => queryClient.setQueryData(roomKeys.room(created.code), created.room),
+  })
+}
+
+export function usePick() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: pick,
+    onSuccess: (room) => queryClient.setQueryData(roomKeys.room(room.code), room),
   })
 }
 
