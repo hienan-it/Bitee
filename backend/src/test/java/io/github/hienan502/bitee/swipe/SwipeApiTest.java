@@ -22,7 +22,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import io.github.hienan502.bitee.AbstractIntegrationTest;
 
-/** {@code POST /rooms/{code}/swipes} for solo rooms: Match, exhaust, idempotency and errors. */
+/** {@code POST /rooms/{code}/swipes} for solo rooms: progress, exhaust, idempotency and errors. */
 class SwipeApiTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -32,22 +32,16 @@ class SwipeApiTest extends AbstractIntegrationTest {
     private JdbcTemplate jdbc;
 
     @Test
-    void firstLikeIsTheMatch() throws Exception {
+    void likeKeepsTheRoomOpen() throws Exception {
         SoloRoom room = createRoom();
 
         swipe(room, room.deck.get(0), false).andExpect(jsonPath("$.status").value("OPEN"));
         swipe(room, room.deck.get(1), true)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("MATCHED"))
-                .andExpect(jsonPath("$.matchedDish.id").value(room.deck.get(1)))
-                .andExpect(jsonPath("$.matchedDish.name").isString())
-                .andExpect(jsonPath("$.top3", hasSize(0)))
-                .andExpect(jsonPath("$.members[0].swipedCount").value(2))
-                .andExpect(jsonPath("$.members[0].finished").value(false));
-
-        mvc.perform(get("/api/v1/rooms/{code}", room.code))
-                .andExpect(jsonPath("$.status").value("MATCHED"))
-                .andExpect(jsonPath("$.matchedDish.id").value(room.deck.get(1)));
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.matchedDish").value(nullValue()))
+                .andExpect(jsonPath("$.members[0].swipedCount").value(2));
+        swipe(room, room.deck.get(2), true).andExpect(jsonPath("$.status").value("OPEN"));
     }
 
     @Test
@@ -82,10 +76,11 @@ class SwipeApiTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void repeatingTheMatchingLikeAfterTheMatchStillSucceeds() throws Exception {
+    void repeatingASwipeAfterTheMatchStillSucceeds() throws Exception {
         SoloRoom room = createRoom();
+        swipe(room, room.deck.get(0), true);
+        pick(room, room.deck.get(0));
 
-        swipe(room, room.deck.get(0), true).andExpect(jsonPath("$.status").value("MATCHED"));
         swipe(room, room.deck.get(0), true)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("MATCHED"));
@@ -94,7 +89,7 @@ class SwipeApiTest extends AbstractIntegrationTest {
     @Test
     void newSwipeAfterTheMatchIsRejected() throws Exception {
         SoloRoom room = createRoom();
-        swipe(room, room.deck.get(0), true);
+        pick(room, room.deck.get(0));
 
         swipe(room, room.deck.get(1), true)
                 .andExpect(status().isConflict())
@@ -161,8 +156,8 @@ class SwipeApiTest extends AbstractIntegrationTest {
     }
 
     /**
-     * A solo room can never reach EXHAUSTED with likes, so the ranking is checked on a room whose
-     * swipes are written directly: extra members, then likes, then the status.
+     * Ranking needs several members, which the API cannot create yet, so the swipes are written
+     * directly: extra members, then likes, then the status.
      */
     @Test
     void top3RanksByLikesThenEarliestFirstLike() throws Exception {
@@ -186,6 +181,15 @@ class SwipeApiTest extends AbstractIntegrationTest {
         mvc.perform(get("/api/v1/rooms/{code}", room.code))
                 .andExpect(jsonPath("$.top3[*].dish.id", contains((int) d1, (int) d2, (int) d3)))
                 .andExpect(jsonPath("$.top3[*].likes", contains(3, 2, 2)));
+    }
+
+    private void pick(SoloRoom room, long dishId) throws Exception {
+        mvc.perform(post("/api/v1/rooms/{code}/pick", room.code)
+                        .header("X-Member-Token", room.token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"dishId\": %d }".formatted(dishId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("MATCHED"));
     }
 
     private void like(long roomId, long memberId, long dishId) {

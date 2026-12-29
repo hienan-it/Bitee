@@ -20,12 +20,21 @@ public class SwipeController {
         this.swipeService = swipeService;
     }
 
-    /** Records a swipe and returns the room state after it (status, progress, Match or top 3). */
+    /** Records a swipe and returns the room state after it (status, progress, top 3). */
     @PostMapping("/api/v1/rooms/{code}/swipes")
     public RoomResponse swipe(
             @PathVariable String code,
             @RequestHeader(MEMBER_TOKEN_HEADER) String memberToken,
             @Valid @RequestBody SwipeRequest request) {
         return swipeService.swipe(code, memberToken, request.dishId(), request.liked());
+    }
+
+    /** Chooses the dish to eat: it becomes the room's Match. */
+    @PostMapping("/api/v1/rooms/{code}/pick")
+    public RoomResponse pick(
+            @PathVariable String code,
+            @RequestHeader(MEMBER_TOKEN_HEADER) String memberToken,
+            @Valid @RequestBody PickRequest request) {
+        return swipeService.pick(code, memberToken, request.dishId());
     }
 }

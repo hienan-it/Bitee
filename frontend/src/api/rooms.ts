@@ -15,6 +15,21 @@ export function getDeck(code: string): Promise<Dish[]> {
   return apiRequest(`/rooms/${encodeURIComponent(code)}/deck`)
 }
 
+export interface PickInput {
+  code: string
+  memberToken: string
+  dishId: number
+}
+
+/** Chooses the dish to eat: it becomes the Match. Repeating the same choice is harmless. */
+export function pick({ code, memberToken, dishId }: PickInput): Promise<Room> {
+  return apiRequest(`/rooms/${encodeURIComponent(code)}/pick`, {
+    method: 'POST',
+    headers: { [MEMBER_TOKEN_HEADER]: memberToken },
+    body: { dishId },
+  })
+}
+
 export interface SwipeInput {
   code: string
   memberToken: string

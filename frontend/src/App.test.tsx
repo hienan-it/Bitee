@@ -20,7 +20,7 @@ function soloApi(overrides: Parameters<typeof fakeApi>[0] = {}) {
     }),
     'GET /rooms/ABC234': () => ({ body: room({ filters: SPICY }) }),
     'GET /rooms/ABC234/deck': () => ({ body: DECK }),
-    'POST /rooms/ABC234/swipes': () => ({
+    'POST /rooms/ABC234/pick': () => ({
       body: room({ status: 'MATCHED', matchedDish: DECK[0], filters: SPICY }),
     }),
     ...overrides,

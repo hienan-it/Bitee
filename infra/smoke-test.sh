@@ -49,10 +49,16 @@ step "deck"
 first=$(get "$API/rooms/$code/deck" | jq -e '.[0].id') || fail "empty deck"
 ok "first card $first"
 
-step "like first card"
+step "consider first card"
 status=$(post "$API/rooms/$code/swipes" -H "X-Member-Token: $token" \
   -d "{\"dishId\":$first,\"liked\":true}" | jq -r '.status')
-[[ "$status" == "MATCHED" ]] || fail "expected MATCHED, got $status"
+[[ "$status" == "OPEN" ]] || fail "expected OPEN, got $status"
+ok
+
+step "choose it"
+matched=$(post "$API/rooms/$code/pick" -H "X-Member-Token: $token" \
+  -d "{\"dishId\":$first}" | jq -r '"\(.status) \(.matchedDish.id)"')
+[[ "$matched" == "MATCHED $first" ]] || fail "expected MATCHED $first, got $matched"
 ok
 
 echo "Smoke test passed against $BASE"

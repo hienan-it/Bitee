@@ -37,6 +37,20 @@ public class DishService {
                 .toList();
     }
 
+    /** One dish by id, active or not: a room keeps its Match even if the dish is retired later. */
+    @Transactional(readOnly = true)
+    public DishResponse getDish(long id) {
+        return dishes.findById(id).map(DishResponse::from).orElseThrow(() -> new UnknownDishException(id));
+    }
+
+    /** @throws UnknownDishException if the dish does not exist or is not active */
+    @Transactional(readOnly = true)
+    public void requireActive(long id) {
+        if (!dishes.existsByIdAndActiveTrue(id)) {
+            throw new UnknownDishException(id);
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<TagGroupResponse> findTagGroups() {
         List<Tag> all = tags.findAllByOrderByIdAsc();

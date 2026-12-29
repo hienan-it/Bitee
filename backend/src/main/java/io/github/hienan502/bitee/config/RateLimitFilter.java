@@ -20,7 +20,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Limits the two writes a client can repeat cheaply, per client IP (ADR 013):
- * {@code POST /api/v1/rooms} and {@code POST /api/v1/rooms/{code}/swipes}. Over the limit the
+ * {@code POST /api/v1/rooms} and {@code POST /api/v1/rooms/{code}/swipes}, the latter sharing its
+ * limit with {@code /pick}. Over the limit the
  * answer is 429 {@code RATE_LIMITED} with {@code Retry-After}, before any work is done.
  *
  * <p>The client IP is {@link HttpServletRequest#getRemoteAddr()}. Behind Nginx, Tomcat replaces
@@ -31,7 +32,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
-    private static final Pattern SWIPES = Pattern.compile("/api/v1/rooms/[^/]+/swipes");
+    private static final Pattern SWIPES = Pattern.compile("/api/v1/rooms/[^/]+/(swipes|pick)");
 
     private final RateLimiter rooms;
     private final RateLimiter swipes;

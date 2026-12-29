@@ -1,7 +1,7 @@
 # ADR 007: Swipes, the Match and the room result
 
 ## Status
-Accepted
+Accepted. The solo Match rule is replaced by ADR 014 (P5-1): a like no longer makes a Match, choosing a dish does.
 
 ## Context
 P1-2b adds `POST /api/v1/rooms/{code}/swipes` (SPEC §4–§5). SPEC fixes the Match rule, the idempotent swipe and the "at most one Match" guard. It leaves open what the endpoint returns, how a duplicate swipe and a swipe in a closed room behave, and how swipes in one room are kept from interleaving.

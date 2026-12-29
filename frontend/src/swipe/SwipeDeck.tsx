@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/re
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 import { errorMessage } from '../api/messages'
-import { useSwipe } from '../api/queries'
+import { usePick, useSwipe } from '../api/queries'
 import type { Dish, Room } from '../api/types'
 import { DishCard } from './DishCard'
 import { swipeDirection } from './swipeDirection'
@@ -23,14 +23,16 @@ interface SwipeDeckProps {
 
 /**
  * The card stack: drag the top card left (skip) or right (like), or use the buttons or the
- * arrow keys. The card moves on at once; if the server rejects the swipe, it comes back.
+ * arrow keys. A like chooses the dish at once; considering it first comes with P5-2 (ADR 014).
+ * The card moves on at once; if the server rejects the decision, it comes back.
  */
 export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onRestart }: SwipeDeckProps) {
   const [index, setIndex] = useState(startIndex)
   const [exitDirection, setExitDirection] = useState(0)
   const [error, setError] = useState<{ message: string; sessionOver: boolean } | null>(null)
   const swipeMutation = useSwipe()
-  const pending = swipeMutation.isPending
+  const pickMutation = usePick()
+  const pending = swipeMutation.isPending || pickMutation.isPending
   const card = deck[index]
   const next = deck[index + 1]
 
@@ -42,26 +44,28 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
       setError(null)
       setExitDirection(liked ? 1 : -1)
       setIndex((i) => i + 1)
-      swipeMutation.mutate(
-        { code, memberToken, dishId: card.id, liked },
-        {
-          onSuccess: (room) => {
-            if (room.status !== 'OPEN') {
-              onFinished(room)
-            }
-          },
-          onError: (e) => {
-            setExitDirection(0)
-            setIndex(deck.indexOf(card))
-            setError({
-              message: errorMessage(e),
-              sessionOver: e instanceof ApiError && SESSION_OVER.has(e.code),
-            })
-          },
+      const callbacks = {
+        onSuccess: (room: Room) => {
+          if (room.status !== 'OPEN') {
+            onFinished(room)
+          }
         },
-      )
+        onError: (e: Error) => {
+          setExitDirection(0)
+          setIndex(deck.indexOf(card))
+          setError({
+            message: errorMessage(e),
+            sessionOver: e instanceof ApiError && SESSION_OVER.has(e.code),
+          })
+        },
+      }
+      if (liked) {
+        pickMutation.mutate({ code, memberToken, dishId: card.id }, callbacks)
+      } else {
+        swipeMutation.mutate({ code, memberToken, dishId: card.id, liked: false }, callbacks)
+      }
     },
-    [card, pending, error, swipeMutation, code, memberToken, deck, onFinished],
+    [card, pending, error, swipeMutation, pickMutation, code, memberToken, deck, onFinished],
   )
 
   useEffect(() => {
