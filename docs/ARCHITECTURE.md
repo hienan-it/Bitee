@@ -12,7 +12,7 @@ One-page summary of what Bitee is, how it is built, and how the parts fit togeth
 | Goal | Help one person (later a group of 2–6) pick a dish in under 2 minutes |
 | Core loop | Swipe right = like, left = skip. Solo: first like is the Match (from `v1.1.0`: left = pass, up = consider, right = choose; the chosen dish is the Match). Group (deferred): first dish liked by **every** member is the Match. Deck runs out → top 3 most-liked |
 | Users | Anonymous — no sign-up, no user table. Members are identified by a per-room session token |
-| Launch scope | `v1.0.0` = solo only. Next: decide and find a place = `v1.1.0`, cook at home = `v1.2.0`, taste and history = `v1.3.0`, Figma design = `v1.4.0`. Group rooms (realtime) deferred (ADR 014) |
+| Launch scope | `v1.0.0` = solo only. `v1.1.0` = decide and find a place. Next: cook at home = `v1.2.0`, taste and history = `v1.3.0`, Figma design = `v1.4.0`. Group rooms (realtime) deferred (ADR 014) |
 | Nature | Personal side project & portfolio piece: code quality, tests and docs matter as much as features |
 | Languages | Code, docs, commits in English; UI copy in Vietnamese |
 

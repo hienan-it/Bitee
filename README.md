@@ -2,17 +2,21 @@
 
 [![CI](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml/badge.svg)](https://github.com/hienan-it/Bitee/actions/workflows/ci.yml)
 
-Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards and find your Match. Solo-first: the next versions add a basket of dishes to consider, a link to find a place to eat, home recipes, and taste-based decks; group rooms (2-6 people over a shared invite link) come later — see `docs/ROADMAP.md`.
+Tinder-style web app for deciding what to eat. Swipe through Vietnamese dish cards, keep a few in a basket, choose one (or let a wheel suggest it) and find a place nearby that serves it. Solo-first: the next versions add home recipes and taste-based decks; group rooms (2-6 people over a shared invite link) come later — see `docs/ROADMAP.md`.
 
 Personal side project and portfolio piece. See [`CLAUDE.md`](./CLAUDE.md) for conventions, [`docs/SPEC.md`](./docs/SPEC.md) for product scope and API, [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phased task list, [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the project overview and architecture, [`docs/WORKFLOW.md`](./docs/WORKFLOW.md) for branches and releases, and [`docs/releases/`](./docs/releases/) for each version's progress and plan.
 
 ## Screenshots
 
-| Filters | Swipe | Match | Image credits |
-|---|---|---|---|
-| ![Filter screen](./docs/screenshots/1-filters.webp) | ![Swiping a dish card](./docs/screenshots/2-swipe.webp) | ![The Match](./docs/screenshots/3-match.webp) | ![Image credits](./docs/screenshots/4-credits.webp) |
+| Filters | Swipe | Basket |
+|---|---|---|
+| ![Filter screen](./docs/screenshots/1-filters.webp) | ![Swiping a dish card](./docs/screenshots/2-swipe.webp) | ![Dishes under consideration](./docs/screenshots/3-basket.webp) |
 
-Demo (filters → swipe → Match): [`docs/screenshots/demo.webp`](./docs/screenshots/demo.webp). Dish photos are from Wikimedia Commons, credited in the app (see [Image credits](#image-credits)).
+| Wheel | Match | Image credits |
+|---|---|---|
+| ![The wheel suggests a dish](./docs/screenshots/4-wheel.webp) | ![The Match, with a link to nearby places](./docs/screenshots/5-match.webp) | ![Image credits](./docs/screenshots/4-credits.webp) |
+
+Demo (swipe → basket → wheel → Match): [`docs/screenshots/demo-v1.1.0.webp`](./docs/screenshots/demo-v1.1.0.webp). Dish photos are from Wikimedia Commons, credited in the app (see [Image credits](#image-credits)).
 
 ## Stack
 
