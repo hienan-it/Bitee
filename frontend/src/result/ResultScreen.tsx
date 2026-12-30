@@ -3,6 +3,7 @@ import type { Room, RoomFilters } from '../api/types'
 import type { StoredSession } from '../session/storage'
 import { useStartSolo } from '../session/useStartSolo'
 import { DishCard } from '../swipe/DishCard'
+import { mapsSearchUrl } from './mapsUrl'
 
 interface ResultScreenProps {
   room: Room
@@ -14,18 +15,30 @@ interface ResultScreenProps {
 }
 
 /**
- * End of a session: the Match, or what is left when the deck ran out (SPEC §1, §4): in solo play
+ * End of a session: the Match, with a way to find a place serving it, or what is left when the deck ran out (SPEC §1, §4): in solo play
  * the basket, in a group the top 3.
  */
 export function ResultScreen({ room, basketCount, onOpenBasket, onStarted, onChangeFilters }: ResultScreenProps) {
   const startSolo = useStartSolo(onStarted)
+  const match = room.status === 'MATCHED' ? room.matchedDish : null
+  const offerBasket = !match && basketCount > 0
 
   return (
     <div className="flex w-full flex-col gap-5">
       <Outcome room={room} basketCount={basketCount} />
 
       <div className="flex flex-col gap-2">
-        {room.status !== 'MATCHED' && basketCount > 0 && (
+        {match && (
+          <a
+            href={mapsSearchUrl(match)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`flex items-center justify-center ${PRIMARY}`}
+          >
+            Tìm quán gần đây
+          </a>
+        )}
+        {offerBasket && (
           <button type="button" onClick={() => onOpenBasket()} className={PRIMARY}>
             Xem giỏ và chốt
           </button>
@@ -34,7 +47,7 @@ export function ResultScreen({ room, basketCount, onOpenBasket, onStarted, onCha
           type="button"
           disabled={startSolo.isPending}
           onClick={() => startSolo.start(room.filters)}
-          className={room.status !== 'MATCHED' && basketCount > 0 ? SECONDARY : PRIMARY}
+          className={match || offerBasket ? SECONDARY : PRIMARY}
         >
           {startSolo.isPending ? 'Đang chuẩn bị…' : 'Chơi lại'}
         </button>

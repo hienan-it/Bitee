@@ -31,6 +31,22 @@ describe('ResultScreen', () => {
     expect(screen.getByRole('heading', { name: 'Bún chả' })).toBeInTheDocument()
   })
 
+  it('opens a Google Maps search for the matched dish, without a location', () => {
+    renderResult(room({ status: 'MATCHED', matchedDish: DECK[1] }))
+
+    const link = screen.getByRole('link', { name: 'Tìm quán gần đây' })
+    const url = new URL(link.getAttribute('href')!)
+    expect(url.origin + url.pathname).toBe('https://www.google.com/maps/search/')
+    expect(Object.fromEntries(url.searchParams)).toEqual({ api: '1', query: 'quán Bún chả' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('offers no Maps search without a Match', () => {
+    renderResult(room({ status: 'EXHAUSTED' }))
+    expect(screen.queryByRole('link', { name: 'Tìm quán gần đây' })).not.toBeInTheDocument()
+  })
+
   it('ranks the top 3 when a group ran out of cards', () => {
     renderResult(
       room({

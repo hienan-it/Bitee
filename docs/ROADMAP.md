@@ -65,7 +65,7 @@ Direction change: complete the journey for one person before group rooms ([ADR 0
 - [x] **P5-3 Basket** — up to 5 dishes, card flies into the basket icon, open / remove / choose, full-basket case, survives a reload. Respects reduced motion.
 - [x] **P5-3b Previous baskets** — the basket empties after a choice or on the next day; the last 3 can be viewed and restored, swapping with the current one.
 - [x] **P5-4 Wheel** — spin over the basket from 2 dishes, then "Chốt" or "Quay lại". No new dependency.
-- [ ] **P5-5 Find a place** — "Tìm quán gần đây" on the Match screen opens a Google Maps search for the dish.
+- [x] **P5-5 Find a place** — "Tìm quán gần đây" on the Match screen opens a Google Maps search for the dish.
 - [ ] **P5-6 Release `v1.1.0`** — owner checks gestures and Maps results on a real iPhone and Android, including a link opened inside Zalo; refresh README screenshots and demo. Includes P2-1c and P2-2 if the owner has done them.
 
 ## Phase 7 — Cook at home (v1.2.0)
