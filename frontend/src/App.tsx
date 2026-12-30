@@ -23,7 +23,7 @@ function App() {
   const [showCredits, setShowCredits] = useState(false)
   const [openBasket, setOpenBasket] = useState<{ waiting: Dish | null } | null>(null)
   const basket = useBasket()
-  const clearBasket = basket.clear
+  const settleBasket = basket.settle
   const view = finished ? 'result' : session ? 'swipe' : showCredits ? 'credits' : 'filters'
 
   // A new screen starts at the top, not at the scroll position of the previous one.
@@ -34,10 +34,10 @@ function App() {
   /** A Match empties the basket; a deck that ran out keeps it, to choose from. */
   const finish = useCallback(
     (room: Room) => {
-      if (room.status === 'MATCHED') clearBasket()
+      if (room.status === 'MATCHED') settleBasket(room.matchedDish)
       setFinished(room)
     },
-    [clearBasket],
+    [settleBasket],
   )
 
   const choose = useChooseFromBasket(session, (room, usedSession) => {
@@ -94,7 +94,7 @@ function App() {
         <ImageCreditsScreen onBack={() => setShowCredits(false)} />
       ) : (
         <>
-          {basket.dishes.length > 0 && (
+          {basket.dishes.length + basket.previous.length > 0 && (
             <div className="mb-3 self-end">
               <BasketButton count={basket.dishes.length} onClick={() => showBasket()} />
             </div>
@@ -112,10 +112,12 @@ function App() {
       {openBasket && (
         <BasketDialog
           dishes={basket.dishes}
+          previous={basket.previous}
           waiting={basket.isFull ? openBasket.waiting : null}
           isChoosing={choose.isPending}
           error={choose.error}
           onRemove={basket.remove}
+          onRestore={basket.restore}
           onChoose={(dish) => choose.mutate(dish)}
           onClose={closeBasket}
         />

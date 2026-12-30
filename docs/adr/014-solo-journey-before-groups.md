@@ -28,7 +28,7 @@ Group rooms were next (`v1.1.0`). They are a large feature that only pays off on
 
 **Basket** ("Xem xét"): at most 5 dishes, a limit and not a target. It can be opened at any time to remove dishes, choose one, or spin a wheel (from 2 dishes). The wheel's result is a suggestion: "Chốt" or "Quay lại". Considering a sixth dish puts the card back and opens the basket.
 - The basket lives on the device; the server records the swipe, not the basket.
-- It is emptied when a dish is chosen or when the local day changes. A new round on the same day keeps it. A dish already in it is not added twice.
+- It is emptied when a dish is chosen or when the local day changes; the day is checked when the app is opened or comes back to the front, so a session running past midnight is not interrupted. A new round on the same day keeps it. A dish already in it is not added twice.
 - An emptied basket goes to **previous baskets**: the last 3 non-empty ones, with their date and the chosen dish if any. Restoring one makes it the current basket without swiping again; a non-empty current basket takes its place in the list, so nothing is lost.
 - A basket can therefore hold dishes from earlier rooms, whose rooms may have expired. So a solo choice accepts **any active dish**, not only the current deck, and the client opens a new room when it has no usable one.
 - The chosen dish is the Match.

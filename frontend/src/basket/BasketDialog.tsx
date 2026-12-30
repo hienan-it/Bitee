@@ -3,20 +3,34 @@ import { errorMessage } from '../api/messages'
 import type { Dish } from '../api/types'
 import { PRICE_LABELS, REGION_LABELS } from '../swipe/labels'
 import { Modal } from '../ui/Modal'
+import type { PreviousBasket } from './basketState'
+import { PreviousBaskets } from './PreviousBaskets'
 
 interface BasketDialogProps {
   dishes: Dish[]
+  previous: PreviousBasket[]
   /** A dish that did not fit: explains why the basket opened. */
   waiting: Dish | null
   isChoosing: boolean
   error: Error | null
   onRemove: (dishId: number) => void
   onChoose: (dish: Dish) => void
+  onRestore: (index: number) => void
   onClose: () => void
 }
 
-/** The dishes under consideration: remove some, or choose one as the Match (ADR 014). */
-export function BasketDialog({ dishes, waiting, isChoosing, error, onRemove, onChoose, onClose }: BasketDialogProps) {
+/** The dishes under consideration: remove some, choose one as the Match, or bring back an earlier basket (ADR 014). */
+export function BasketDialog({
+  dishes,
+  previous,
+  waiting,
+  isChoosing,
+  error,
+  onRemove,
+  onChoose,
+  onRestore,
+  onClose,
+}: BasketDialogProps) {
   return (
     <Modal title="Đang xem xét" onClose={onClose}>
       {waiting && (
@@ -59,6 +73,7 @@ export function BasketDialog({ dishes, waiting, isChoosing, error, onRemove, onC
           ))}
         </ul>
       )}
+      {previous.length > 0 && <PreviousBaskets baskets={previous} disabled={isChoosing} onRestore={onRestore} />}
       {error && (
         <p role="alert" className="text-center text-sm text-red-700">
           {errorMessage(error)}

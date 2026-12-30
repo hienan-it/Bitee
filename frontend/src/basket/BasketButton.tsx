@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 import type { Ref } from 'react'
-import { BASKET_LIMIT } from './storage'
+import { BASKET_LIMIT } from './basketState'
 
 interface BasketButtonProps {
   count: number

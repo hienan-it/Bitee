@@ -1,4 +1,7 @@
 import type { Dish, ImageCredit, Room, TagGroup } from '../api/types'
+import type { BasketState } from '../basket/basketState'
+import { localDay } from '../basket/day'
+import { saveBasket } from '../basket/storage'
 
 // Test data only: names are seeded dishes, images are the placeholder pattern (ADR 003).
 export function dish(id: number, name: string, overrides: Partial<Dish> = {}): Dish {
@@ -51,3 +54,8 @@ export const TAG_GROUPS: TagGroup[] = [
   { type: 'TASTE', tags: [{ id: 5, name: 'Cay', type: 'TASTE' }] },
   { type: 'STYLE', tags: [{ id: 9, name: 'Món nước', type: 'STYLE' }] },
 ]
+
+/** Puts a basket on the device, filled today unless said otherwise. */
+export function storeBasket(dishes: Dish[], overrides: Partial<BasketState> = {}): void {
+  saveBasket({ day: localDay(), dishes, previous: [], ...overrides })
+}
