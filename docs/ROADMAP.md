@@ -1,6 +1,6 @@
 # Bitee — Roadmap
 
-~5–6 h/week. v1.0.0 (solo) is live. Next: complete the journey for one person — decide and find a place (v1.1.0), cook at home (v1.2.0), taste and history (v1.3.0), then the owner-approved Figma design (v1.4.0). Group rooms come later. Every phase ends with a build **running on the server**, not just locally.
+~5–6 h/week. v1.1.0 (decide and find a place) is live. Next: complete the journey for one person — cook at home (v1.2.0), taste and history (v1.3.0), then the owner-approved Figma design (v1.4.0). Group rooms come later. Every phase ends with a build **running on the server**, not just locally.
 Claude: work on the first unchecked task, tick it (`[x]`) when its "Done when" holds, and keep this file in sync.
 
 Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task is built on `feature/<task-id>` and merged into its version branch by pull request.
@@ -11,8 +11,8 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 | 0.0.1 | `version/0.0.1` | P0-6 | Done, released 2026-12-23 |
 | 0.1.0 | `version/0.1.0` | Phase 1 | Done, released 2026-12-24 ([notes](./releases/v0.1.0.md)) |
 | 1.0.0 | `version/1.0.0` | Phase 2 | Done, released 2026-12-25 ([notes](./releases/v1.0.0.md)) |
-| 1.1.0 | `version/1.1.0` | Phase 5 | In progress ([plan](./releases/v1.1.0.md)) |
-| 1.2.0 | `version/1.2.0` | Phase 7 | Planned, needs the owner's recipes |
+| 1.1.0 | `version/1.1.0` | Phase 5 | Done, released 2026-12-30 ([notes](./releases/v1.1.0.md)) |
+| 1.2.0 | `version/1.2.0` | Phase 7 | Next, needs the owner's recipes |
 | 1.3.0 | `version/1.3.0` | Phase 6 | Planned |
 | 1.4.0 | `version/1.4.0` | Phase 4 | Planned, gated on the Figma design |
 | — | — | Phase 3 (group rooms) | Deferred |
@@ -50,7 +50,7 @@ Solo-only launch. Group rooms are deferred to Phase 3 — don't block this phase
 - [ ] **P2-1 Full ~100 dishes** with real images (resolve image decision first). Split in two:
   - [x] **P2-1a Image pipeline** — credit columns, `imageCredit` in the API, credit line and "Nguồn ảnh" screen, Commons photos for the 30 seeded dishes (ADR 011).
   - [x] **P2-1b ~70 more dishes** with photos, same rules (V5: 71 dishes, 101 in total).
-  - [ ] **P2-1c Last two placeholders** — lẩu mắm and phở cuốn have no suitable Commons photo; owner's own photos or a later find. Moved to `v1.1.0`.
+  - [ ] **P2-1c Last two placeholders** — lẩu mắm and phở cuốn have no suitable Commons photo; owner's own photos or a later find. Not in `v1.1.0`; still open.
 - [ ] **P2-2 Mobile polish** — test on real phones, loading/empty/error states. Code done (ADR 012) and shipped in `v1.0.0`; ticked once the owner has checked it on real phones.
 - [x] **P2-3 Ops** — rate limiting, JSON logs (health check already wired to deploy in P0-6). ADR 013.
 - [x] **P2-4 Release `v1.0.0`** — short demo video, README screenshots, link in CV. Solo swipe only. Demo is an animated WebP; the CV link is the owner's.
@@ -66,7 +66,8 @@ Direction change: complete the journey for one person before group rooms ([ADR 0
 - [x] **P5-3b Previous baskets** — the basket empties after a choice or on the next day; the last 3 can be viewed and restored, swapping with the current one.
 - [x] **P5-4 Wheel** — spin over the basket from 2 dishes, then "Chốt" or "Quay lại". No new dependency.
 - [x] **P5-5 Find a place** — "Tìm quán gần đây" on the Match screen opens a Google Maps search for the dish.
-- [ ] **P5-6 Release `v1.1.0`** — owner checks gestures and Maps results on a real iPhone and Android, including a link opened inside Zalo; refresh README screenshots and demo. Includes P2-1c and P2-2 if the owner has done them.
+- [x] **P5-6 Release `v1.1.0`** — README screenshots and demo refreshed. The real-phone check moved to P5-7: the owner chose to release first and test with friends on the live site.
+- [ ] **P5-7 Real-phone feedback** *(owner and friends)* — gestures, basket, wheel and Maps results on real iPhone and Android, including a link opened inside Zalo. Log it in `docs/feedback.md`; also closes P2-2.
 
 ## Phase 7 — Cook at home (v1.2.0)
 
