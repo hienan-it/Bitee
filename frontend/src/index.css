@@ -4,3 +4,8 @@
 button {
   touch-action: manipulation;
 }
+
+/* A card dragged past the edge must not widen the page: phones would then shift fixed elements. */
+#root {
+  overflow-x: clip;
+}

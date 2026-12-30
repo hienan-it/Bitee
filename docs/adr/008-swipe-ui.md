@@ -1,7 +1,7 @@
 # ADR 008: Swipe UI behaviour
 
 ## Status
-Accepted
+Accepted. "Three ways to swipe" is extended by ADR 014 (P5-2): up = consider, right = choose with confirmation.
 
 ## Context
 P1-3 builds the card stack on top of the room API (ADR 006, 007). SPEC fixes the gestures (right = like, left = skip) and mobile-first, but not what happens while a swipe is in flight, after a reload, or when a swipe fails.
