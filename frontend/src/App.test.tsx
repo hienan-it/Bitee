@@ -1,7 +1,9 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { DECK, TAG_GROUPS, room } from './test/fixtures'
+import { localDay } from './basket/day'
+import { loadBasket } from './basket/storage'
+import { DECK, TAG_GROUPS, room, storeBasket } from './test/fixtures'
 import { apiError, fakeApi } from './test/fakeApi'
 import { renderWithClient } from './test/render'
 
@@ -64,7 +66,7 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls.at(-1)?.body).toEqual({ dishId: 11 })
-    expect(JSON.parse(localStorage.getItem('bitee.basket')!)).toEqual([])
+    expect(loadBasket()).toMatchObject({ dishes: [], previous: [{ dishes: [{ id: 11 }], chosen: { id: 11 } }] })
   })
 
   it.each([
@@ -72,7 +74,7 @@ describe('App', () => {
     ['the session has expired', STORED],
   ])('opens a new room to choose a basket dish when %s', async (_, stored) => {
     if (stored) localStorage.setItem(SESSION_KEY, stored)
-    localStorage.setItem('bitee.basket', JSON.stringify([DECK[1]]))
+    storeBasket([DECK[1]])
     const matched = room({ code: 'NEW234', status: 'MATCHED', matchedDish: DECK[1] })
     const calls = soloApi({
       'POST /rooms': () => ({
@@ -93,7 +95,7 @@ describe('App', () => {
   })
 
   it('keeps the basket and explains when choosing from it fails', async () => {
-    localStorage.setItem('bitee.basket', JSON.stringify([DECK[1]]))
+    storeBasket([DECK[1]])
     soloApi({ 'POST /rooms': () => 'network-error' })
     renderWithClient(<App />)
 
@@ -102,6 +104,37 @@ describe('App', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được máy chủ')
     expect(screen.getByRole('button', { name: 'Chốt Bún chả' })).toBeEnabled()
+  })
+
+  it("puts yesterday's basket away and brings it back on request", async () => {
+    storeBasket([DECK[0], DECK[1]], { day: '2020-01-31' })
+    soloApi()
+    renderWithClient(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 0 trên 5 món' }))
+    expect(screen.getByText('31/01')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Khôi phục giỏ 1/ }))
+
+    expect(screen.getByRole('button', { name: 'Chốt Bún chả' })).toBeInTheDocument()
+    expect(screen.queryByText(/Giỏ trước đó/)).not.toBeInTheDocument()
+    expect(loadBasket()).toEqual({ day: localDay(), dishes: [DECK[0], DECK[1]], previous: [] })
+  })
+
+  it('puts the basket away when the app comes back to the front on another day', async () => {
+    storeBasket([DECK[0]])
+    soloApi()
+    renderWithClient(<App />)
+    await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' })
+
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    vi.useFakeTimers({ now: tomorrow, toFake: ['Date'] })
+    try {
+      fireEvent(document, new Event('visibilitychange'))
+      expect(screen.getByRole('button', { name: 'Giỏ xem xét: 0 trên 5 món' })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('resumes a stored session after the cards already swiped', async () => {

@@ -1,14 +1,14 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { Dish } from '../api/types'
 import { useBasket } from '../basket/useBasket'
-import { DECK, dish, room } from '../test/fixtures'
+import { loadBasket } from '../basket/storage'
+import { DECK, dish, room, storeBasket } from '../test/fixtures'
 import { apiError, fakeApi } from '../test/fakeApi'
 import { renderWithClient } from '../test/render'
 import { SwipeDeck } from './SwipeDeck'
 
 const FULL = [1, 2, 3, 4, 5].map((id) => dish(id, `Món ${id}`))
-const inBasket = () => (JSON.parse(localStorage.getItem('bitee.basket')!) as Dish[]).map((d) => d.id)
+const inBasket = () => loadBasket().dishes.map((d) => d.id)
 
 function renderDeck(startIndex = 0, { paused = false } = {}) {
   const onOpenBasket = vi.fn()
@@ -75,7 +75,7 @@ describe('SwipeDeck', () => {
   })
 
   it('keeps the card and opens the basket when it is full', () => {
-    localStorage.setItem('bitee.basket', JSON.stringify(FULL))
+    storeBasket(FULL)
     const calls = fakeApi({})
     const { onOpenBasket } = renderDeck()
 
@@ -87,7 +87,7 @@ describe('SwipeDeck', () => {
   })
 
   it('does not add a dish twice, even to a full basket', async () => {
-    localStorage.setItem('bitee.basket', JSON.stringify([DECK[0], ...FULL.slice(1)]))
+    storeBasket([DECK[0], ...FULL.slice(1)])
     const calls = fakeApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
     const { onOpenBasket } = renderDeck()
 
