@@ -6,34 +6,42 @@ import { DishCard } from '../swipe/DishCard'
 
 interface ResultScreenProps {
   room: Room
+  /** Dishes still under consideration. */
+  basketCount: number
+  onOpenBasket: () => void
   onStarted: (session: StoredSession) => void
   onChangeFilters: (filters: RoomFilters) => void
 }
 
 /**
- * End of a session: the Match, or the top 3 when the deck ran out (SPEC §1, §4). A solo session
- * that ran out has no likes, so its top 3 is empty (ADR 007).
+ * End of a session: the Match, or what is left when the deck ran out (SPEC §1, §4): in solo play
+ * the basket, in a group the top 3.
  */
-export function ResultScreen({ room, onStarted, onChangeFilters }: ResultScreenProps) {
+export function ResultScreen({ room, basketCount, onOpenBasket, onStarted, onChangeFilters }: ResultScreenProps) {
   const startSolo = useStartSolo(onStarted)
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <Outcome room={room} />
+      <Outcome room={room} basketCount={basketCount} />
 
       <div className="flex flex-col gap-2">
+        {room.status !== 'MATCHED' && basketCount > 0 && (
+          <button type="button" onClick={() => onOpenBasket()} className={PRIMARY}>
+            Xem giỏ và chốt
+          </button>
+        )}
         <button
           type="button"
           disabled={startSolo.isPending}
           onClick={() => startSolo.start(room.filters)}
-          className="min-h-12 rounded-xl bg-gray-900 text-lg font-medium text-white disabled:opacity-40"
+          className={room.status !== 'MATCHED' && basketCount > 0 ? SECONDARY : PRIMARY}
         >
           {startSolo.isPending ? 'Đang chuẩn bị…' : 'Chơi lại'}
         </button>
         <button
           type="button"
           onClick={() => onChangeFilters(room.filters)}
-          className="min-h-12 rounded-xl border border-gray-300 text-lg"
+          className={SECONDARY}
         >
           Đổi bộ lọc
         </button>
@@ -47,7 +55,10 @@ export function ResultScreen({ room, onStarted, onChangeFilters }: ResultScreenP
   )
 }
 
-function Outcome({ room }: { room: Room }) {
+const PRIMARY = 'min-h-12 rounded-xl bg-gray-900 text-lg font-medium text-white disabled:opacity-40'
+const SECONDARY = 'min-h-12 rounded-xl border border-gray-300 text-lg disabled:opacity-40'
+
+function Outcome({ room, basketCount }: { room: Room; basketCount: number }) {
   if (room.status === 'MATCHED' && room.matchedDish) {
     return (
       <section className="flex flex-col gap-3 text-center">
@@ -59,7 +70,16 @@ function Outcome({ room }: { room: Room }) {
     )
   }
 
-  if (room.status === 'EXHAUSTED' && room.top3.length > 0) {
+  if (room.status === 'EXHAUSTED' && basketCount > 0) {
+    return (
+      <section className="flex flex-col gap-2 text-center">
+        <h1 className="text-2xl font-semibold">Hết món rồi!</h1>
+        <p className="text-gray-500">Bạn còn {basketCount} món đang xem xét. Chốt một món nhé?</p>
+      </section>
+    )
+  }
+
+  if (room.status === 'EXHAUSTED' && room.members.length > 1 && room.top3.length > 0) {
     return (
       <section className="flex flex-col gap-3">
         <h1 className="text-center text-2xl font-semibold">Hết món rồi!</h1>
@@ -87,7 +107,7 @@ function Outcome({ room }: { room: Room }) {
 
   return (
     <section className="flex flex-col gap-2 text-center">
-      <h1 className="text-xl font-semibold">Hết món rồi mà bạn chưa thích món nào.</h1>
+      <h1 className="text-xl font-semibold">Hết món rồi mà bạn chưa chốt món nào.</h1>
       <p className="text-sm text-gray-500">Chơi lại, hoặc đổi bộ lọc để có món khác.</p>
     </section>
   )

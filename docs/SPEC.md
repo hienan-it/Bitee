@@ -96,7 +96,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 
 **Filters** (`GET /dishes`, and room filters later): tags of the same type are OR-ed, tag types are AND-ed; `region` may repeat and is OR-ed; `NATIONWIDE` dishes only appear when `NATIONWIDE` is asked for. Values may be comma-separated or repeated. Only active dishes, ordered by id. See ADR 005.
 
-**Shapes** (see ADR 005–007): room `{ code, status, filters, deckSize, members: [{ id, displayName, swipedCount, finished }], matchedDish, top3: [{ dish, likes }], createdAt, expiresAt }` (`matchedDish` null unless `MATCHED`, `top3` empty unless `EXHAUSTED`); deck = list of dishes; dish `{ id, name, description, imageUrl, imageCredit: { author, license, licenseUrl, sourceUrl } | null, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
+**Shapes** (see ADR 005–007): room `{ code, status, filters, deckSize, members: [{ id, displayName, swipedCount, finished }], matchedDish, top3: [{ dish, likes }], createdAt, expiresAt }` (`matchedDish` null unless `MATCHED`, `top3` empty unless `EXHAUSTED`; the solo UI shows the basket instead); deck = list of dishes; dish `{ id, name, description, imageUrl, imageCredit: { author, license, licenseUrl, sourceUrl } | null, region, priceLevel, tags: [{ id, name, type }] }`; `GET /tags` → `[{ type, tags: [{ id, name, type }] }]` in the order MEAL, TASTE, STYLE.
 
 **Errors** — body `{ code, message }`:
 
