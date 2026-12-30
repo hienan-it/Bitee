@@ -15,3 +15,11 @@ afterEach(() => {
 
 // jsdom has no scrolling; App scrolls to the top on every screen change.
 window.scrollTo = () => {}
+
+// jsdom has no modal dialogs; opening one is enough for the tests.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false
+}

@@ -39,7 +39,8 @@ describe('App', () => {
     expect(calls.find((c) => c.path === '/rooms')?.body).toEqual({ solo: true, filters: SPICY })
     expect(localStorage.getItem(SESSION_KEY)).toBe(STORED)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Thích' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt món này' }))
     expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Đổi bộ lọc' }))
