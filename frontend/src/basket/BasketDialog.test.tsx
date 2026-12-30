@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DECK } from '../test/fixtures'
 import { BasketDialog } from './BasketDialog'
@@ -49,6 +49,35 @@ describe('BasketDialog', () => {
     expect(screen.getByText('Đã chốt: Bún chả')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Khôi phục giỏ 2: 30/01' }))
     expect(onRestore).toHaveBeenCalledWith(1)
+  })
+
+  it('suggests a dish with the wheel, which can then be chosen or spun again', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const { onChoose } = renderDialog()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quay chọn giúp tôi' }))
+    expect(screen.queryByRole('button', { name: 'Chốt món này' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Quay' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Vòng quay chọn Bún chả'))
+    expect(onChoose).not.toHaveBeenCalled()
+
+    random.mockReturnValue(0.9)
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lần nữa' }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Vòng quay chọn Bánh cuốn'))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt món này' }))
+    expect(onChoose).toHaveBeenCalledWith(DECK[2])
+  })
+
+  it('goes back from the wheel to the basket', () => {
+    renderDialog()
+    fireEvent.click(screen.getByRole('button', { name: 'Quay chọn giúp tôi' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Về giỏ' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('offers no wheel for a single dish', () => {
+    renderDialog({ dishes: [DECK[0]] })
+    expect(screen.queryByRole('button', { name: 'Quay chọn giúp tôi' })).not.toBeInTheDocument()
   })
 
   it('explains how to fill an empty basket', () => {

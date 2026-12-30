@@ -5,6 +5,7 @@ import { PRICE_LABELS, REGION_LABELS } from '../swipe/labels'
 import { Modal } from '../ui/Modal'
 import type { PreviousBasket } from './basketState'
 import { PreviousBaskets } from './PreviousBaskets'
+import { WheelDialog } from './WheelDialog'
 
 interface BasketDialogProps {
   dishes: Dish[]
@@ -19,7 +20,8 @@ interface BasketDialogProps {
   onClose: () => void
 }
 
-/** The dishes under consideration: remove some, choose one as the Match, or bring back an earlier basket (ADR 014). */
+/** The dishes under consideration: remove some, choose one as the Match, let the
+ * wheel suggest one, or bring back an earlier basket (ADR 014). */
 export function BasketDialog({
   dishes,
   previous,
@@ -31,6 +33,20 @@ export function BasketDialog({
   onRestore,
   onClose,
 }: BasketDialogProps) {
+  const [wheelOpen, setWheelOpen] = useState(false)
+
+  if (wheelOpen) {
+    return (
+      <WheelDialog
+        dishes={dishes}
+        isChoosing={isChoosing}
+        error={error}
+        onChoose={onChoose}
+        onBack={() => setWheelOpen(false)}
+      />
+    )
+  }
+
   return (
     <Modal title="Đang xem xét" onClose={onClose}>
       {waiting && (
@@ -72,6 +88,16 @@ export function BasketDialog({
             </li>
           ))}
         </ul>
+      )}
+      {dishes.length >= 2 && (
+        <button
+          type="button"
+          disabled={isChoosing}
+          onClick={() => setWheelOpen(true)}
+          className="min-h-12 rounded-xl border border-gray-900 text-lg font-medium disabled:opacity-40"
+        >
+          Quay chọn giúp tôi
+        </button>
       )}
       {previous.length > 0 && <PreviousBaskets baskets={previous} disabled={isChoosing} onRestore={onRestore} />}
       {error && (
