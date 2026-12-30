@@ -1,16 +1,14 @@
-import { AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
-import { useCallback, useEffect, useState } from 'react'
-import { ApiError } from '../api/client'
-import { errorMessage } from '../api/messages'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { errorMessage, isSessionOver } from '../api/messages'
 import { usePick, useSwipe } from '../api/queries'
 import type { Dish, Room } from '../api/types'
+import { BasketButton } from '../basket/BasketButton'
+import type { Basket } from '../basket/useBasket'
 import { ConfirmChoice } from './ConfirmChoice'
 import { DishCard } from './DishCard'
 import { swipeDirection, type SwipeDirection } from './swipeDirection'
 import { isSwipeHintSeen, markSwipeHintSeen } from './swipeHint'
-
-/** Errors after which swiping on cannot work: the only way out is a new session. */
-const SESSION_OVER = new Set(['ROOM_NOT_FOUND', 'ROOM_CLOSED', 'ROOM_EXPIRED', 'NOT_A_MEMBER'])
 
 interface SwipeDeckProps {
   code: string
@@ -18,6 +16,11 @@ interface SwipeDeckProps {
   deck: Dish[]
   /** Cards already swiped (e.g. before a reload); the deck resumes after them. */
   startIndex: number
+  basket: Basket
+  /** True while the basket is open: the keys must not swipe behind it. */
+  paused: boolean
+  /** Opens the basket; `waiting` is a dish that did not fit in it. */
+  onOpenBasket: (waiting?: Dish) => void
   /** Called with the room state once it leaves OPEN (Match or deck exhausted). */
   onFinished: (room: Room) => void
   onRestart: () => void
@@ -27,19 +30,34 @@ type Decision = 'pass' | 'consider' | 'choose'
 
 const KEYS: Partial<Record<string, SwipeDirection>> = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right' }
 
-const EXITS: Record<Decision, SwipeDirection> = { pass: 'left', consider: 'up', choose: 'right' }
+/** Where a decided card goes; `null` fades it out in place. */
+type Exit = { x: number; y?: number; scale?: number; opacity?: number } | null
 
 /**
  * The card stack. Each card is passed (left), considered (up) or chosen (right), by dragging it,
  * with the buttons or with the arrow keys; choosing asks for confirmation first (ADR 014).
+ * Considered cards fly into the basket; when it is full, the card stays and the basket opens.
  * The card moves on at once; if the server rejects the decision, it comes back.
  */
-export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onRestart }: SwipeDeckProps) {
+export function SwipeDeck({
+  code,
+  memberToken,
+  deck,
+  startIndex,
+  basket,
+  paused,
+  onOpenBasket,
+  onFinished,
+  onRestart,
+}: SwipeDeckProps) {
   const [index, setIndex] = useState(startIndex)
-  const [exitDirection, setExitDirection] = useState<SwipeDirection | null>(null)
+  const [exit, setExit] = useState<Exit>(null)
   const [confirming, setConfirming] = useState(false)
   const [showHint, setShowHint] = useState(() => !isSwipeHintSeen())
   const [error, setError] = useState<{ message: string; sessionOver: boolean } | null>(null)
+  const reduceMotion = useReducedMotion()
+  const cardArea = useRef<HTMLDivElement>(null)
+  const basketButton = useRef<HTMLButtonElement>(null)
   const swipeMutation = useSwipe()
   const pickMutation = usePick()
   const pending = swipeMutation.isPending || pickMutation.isPending
@@ -53,9 +71,15 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
       }
       setError(null)
       setConfirming(false)
+      const adding = decision === 'consider' && !basket.has(card.id)
+      if (adding && basket.isFull) {
+        onOpenBasket(card)
+        return
+      }
+      if (adding) basket.add(card)
       setShowHint(false)
       markSwipeHintSeen()
-      setExitDirection(EXITS[decision])
+      setExit(reduceMotion ? null : exitFor(decision, cardArea.current, basketButton.current))
       setIndex((i) => i + 1)
       const callbacks = {
         onSuccess: (room: Room) => {
@@ -64,11 +88,12 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
           }
         },
         onError: (e: Error) => {
-          setExitDirection(null)
+          if (adding) basket.remove(card.id)
+          setExit(null)
           setIndex(deck.indexOf(card))
           setError({
             message: errorMessage(e),
-            sessionOver: e instanceof ApiError && SESSION_OVER.has(e.code),
+            sessionOver: isSessionOver(e),
           })
         },
       }
@@ -78,7 +103,7 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
         swipeMutation.mutate({ code, memberToken, dishId: card.id, liked: decision === 'consider' }, callbacks)
       }
     },
-    [card, pending, error, swipeMutation, pickMutation, code, memberToken, deck, onFinished],
+    [card, pending, error, swipeMutation, pickMutation, code, memberToken, deck, onFinished, basket, onOpenBasket, reduceMotion],
   )
 
   const locked = pending || Boolean(error?.sessionOver)
@@ -86,11 +111,11 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
   /** What a gesture, button or key asks for. */
   const act = useCallback(
     (direction: SwipeDirection) => {
-      if (!card || locked || confirming) return
+      if (!card || locked || confirming || paused) return
       if (direction === 'right') setConfirming(true)
       else decide(direction === 'up' ? 'consider' : 'pass')
     },
-    [card, locked, confirming, decide],
+    [card, locked, confirming, paused, decide],
   )
 
   useEffect(() => {
@@ -106,21 +131,28 @@ export function SwipeDeck({ code, memberToken, deck, startIndex, onFinished, onR
 
   return (
     <div className="flex w-full flex-col items-center gap-4">
-      <p className="text-sm text-gray-500" aria-live="polite">
-        {Math.min(index + 1, deck.length)} / {deck.length}
-      </p>
+      {/* Above the cards, so a considered card disappears into the basket. */}
+      <div className="relative z-10 grid w-full grid-cols-[1fr_auto_1fr] items-center">
+        <p className="col-start-2 text-sm text-gray-500" aria-live="polite">
+          {Math.min(index + 1, deck.length)} / {deck.length}
+        </p>
+        <div className="justify-self-end">
+          <BasketButton ref={basketButton} count={basket.dishes.length} onClick={() => onOpenBasket()} />
+        </div>
+      </div>
 
-      <div className="relative h-[min(62svh,30rem)] w-full">
+      <div ref={cardArea} className="relative isolate h-[min(62svh,30rem)] w-full">
         {next && (
           <div className="absolute inset-0 scale-95 opacity-60" aria-hidden="true">
             <DishCard dish={next} />
           </div>
         )}
-        <AnimatePresence custom={exitDirection}>
+        <AnimatePresence custom={exit}>
           {card && (
             <DraggableCard
               key={card.id}
               dish={card}
+              layer={deck.length - index}
               disabled={locked}
               onSwipe={act}
             />
@@ -196,26 +228,33 @@ function DecisionButton({
   )
 }
 
-const EXIT_POSITIONS = {
-  left: { x: -600 },
-  up: { y: -600, scale: 0.4 },
-  right: { x: 600 },
+/** Passed and chosen cards leave sideways; a considered one shrinks into the basket button. */
+function exitFor(decision: Decision, card: HTMLElement | null, basket: HTMLElement | null): Exit {
+  if (decision !== 'consider') return { x: decision === 'pass' ? -600 : 600 }
+  if (!card || !basket) return null
+  const from = card.getBoundingClientRect()
+  const to = basket.getBoundingClientRect()
+  return {
+    x: to.left + to.width / 2 - (from.left + from.width / 2),
+    y: to.top + to.height / 2 - (from.top + from.height / 2),
+    scale: 0.05,
+    opacity: 0.6,
+  }
 }
 
 const exitVariants = {
-  // No direction: the card is being replaced by the one that comes back after an error.
-  exit: (direction: SwipeDirection | null) => ({
-    ...(direction ? EXIT_POSITIONS[direction] : { opacity: 0 }),
-    transition: { duration: 0.25 },
-  }),
+  exit: (exit: Exit) => ({ ...(exit ?? { opacity: 0 }), transition: { duration: exit?.scale ? 0.35 : 0.25 } }),
 }
 
 function DraggableCard({
   dish,
+  layer,
   disabled,
   onSwipe,
 }: {
   dish: Dish
+  /** Earlier cards lie on top, so a leaving card stays visible over the next one. */
+  layer: number
   disabled: boolean
   onSwipe: (direction: SwipeDirection) => void
 }) {
@@ -231,7 +270,7 @@ function DraggableCard({
   return (
     <motion.div
       className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
-      style={{ x, y, rotate }}
+      style={{ x, y, rotate, zIndex: layer }}
       drag={!disabled}
       dragSnapToOrigin
       onDragEnd={(_, info) => {

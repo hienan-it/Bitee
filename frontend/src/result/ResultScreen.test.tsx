@@ -7,11 +7,20 @@ import { ResultScreen } from './ResultScreen'
 
 const filters = { tags: [5], regions: ['SOUTH' as const] }
 
-function renderResult(r = room()) {
+function renderResult(r = room(), basketCount = 0) {
+  const onOpenBasket = vi.fn()
   const onStarted = vi.fn()
   const onChangeFilters = vi.fn()
-  renderWithClient(<ResultScreen room={r} onStarted={onStarted} onChangeFilters={onChangeFilters} />)
-  return { onStarted, onChangeFilters }
+  renderWithClient(
+    <ResultScreen
+      room={r}
+      basketCount={basketCount}
+      onOpenBasket={onOpenBasket}
+      onStarted={onStarted}
+      onChangeFilters={onChangeFilters}
+    />,
+  )
+  return { onOpenBasket, onStarted, onChangeFilters }
 }
 
 describe('ResultScreen', () => {
@@ -22,10 +31,11 @@ describe('ResultScreen', () => {
     expect(screen.getByRole('heading', { name: 'Bún chả' })).toBeInTheDocument()
   })
 
-  it('ranks the top 3 when the deck ran out with likes', () => {
+  it('ranks the top 3 when a group ran out of cards', () => {
     renderResult(
       room({
         status: 'EXHAUSTED',
+        members: [1, 2, 3].map((id) => ({ id, displayName: `M${id}`, swipedCount: 3, finished: true })),
         top3: [
           { dish: DECK[2], likes: 3 },
           { dish: DECK[0], likes: 2 },
@@ -39,10 +49,19 @@ describe('ResultScreen', () => {
     expect(items[1]).toHaveTextContent('2Phở bò2 lượt thích')
   })
 
-  it('says nothing was liked when the deck ran out without likes', () => {
+  it('says nothing was chosen when the deck ran out with an empty basket', () => {
     renderResult(room({ status: 'EXHAUSTED' }))
 
-    expect(screen.getByRole('heading', { name: 'Hết món rồi mà bạn chưa thích món nào.' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Hết món rồi mà bạn chưa chốt món nào.' })).toBeInTheDocument()
+  })
+
+  it('offers the basket when the deck ran out with dishes in it', () => {
+    const { onOpenBasket } = renderResult(room({ status: 'EXHAUSTED', top3: [{ dish: DECK[0], likes: 1 }] }), 1)
+
+    expect(screen.getByText(/Bạn còn 1 món đang xem xét/)).toBeInTheDocument()
+    expect(screen.queryByText(/lượt thích/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Xem giỏ và chốt' }))
+    expect(onOpenBasket).toHaveBeenCalled()
   })
 
   it('plays again with the same filters', async () => {

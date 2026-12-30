@@ -48,6 +48,62 @@ describe('App', () => {
     expect(localStorage.getItem(SESSION_KEY)).toBeNull()
   })
 
+  it('keeps considered dishes over a reload and empties the basket after a choice', async () => {
+    localStorage.setItem(SESSION_KEY, STORED)
+    const calls = soloApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
+    const first = renderWithClient(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Xem xét' }))
+    expect(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' })).toBeInTheDocument()
+    await waitFor(() => expect(calls.some((c) => c.path.endsWith('/swipes'))).toBe(true))
+
+    first.unmount()
+    renderWithClient(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt Phở bò' }))
+
+    expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(calls.at(-1)?.body).toEqual({ dishId: 11 })
+    expect(JSON.parse(localStorage.getItem('bitee.basket')!)).toEqual([])
+  })
+
+  it.each([
+    ['there is no session', null],
+    ['the session has expired', STORED],
+  ])('opens a new room to choose a basket dish when %s', async (_, stored) => {
+    if (stored) localStorage.setItem(SESSION_KEY, stored)
+    localStorage.setItem('bitee.basket', JSON.stringify([DECK[1]]))
+    const matched = room({ code: 'NEW234', status: 'MATCHED', matchedDish: DECK[1] })
+    const calls = soloApi({
+      'POST /rooms': () => ({
+        status: 201,
+        body: { code: 'NEW234', memberId: 8, memberToken: 'token-2', room: room({ code: 'NEW234' }) },
+      }),
+      'POST /rooms/ABC234/pick': () => apiError(409, 'ROOM_EXPIRED'),
+      'POST /rooms/NEW234/pick': () => ({ body: matched }),
+    })
+    renderWithClient(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Giỏ xem xét/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt Bún chả' }))
+
+    expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
+    expect(calls.at(-1)).toMatchObject({ path: '/rooms/NEW234/pick', body: { dishId: 12 } })
+    expect(JSON.parse(localStorage.getItem(SESSION_KEY)!)).toMatchObject({ code: 'NEW234' })
+  })
+
+  it('keeps the basket and explains when choosing from it fails', async () => {
+    localStorage.setItem('bitee.basket', JSON.stringify([DECK[1]]))
+    soloApi({ 'POST /rooms': () => 'network-error' })
+    renderWithClient(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Giỏ xem xét/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chốt Bún chả' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không kết nối được máy chủ')
+    expect(screen.getByRole('button', { name: 'Chốt Bún chả' })).toBeEnabled()
+  })
+
   it('resumes a stored session after the cards already swiped', async () => {
     localStorage.setItem(SESSION_KEY, STORED)
     soloApi({
@@ -68,7 +124,7 @@ describe('App', () => {
 
     renderWithClient(<App />)
 
-    expect(await screen.findByText('Hết món rồi mà bạn chưa thích món nào.')).toBeInTheDocument()
+    expect(await screen.findByText('Hết món rồi mà bạn chưa chốt món nào.')).toBeInTheDocument()
   })
 
   it('offers a restart when the stored session no longer exists', async () => {

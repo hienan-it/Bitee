@@ -1,24 +1,36 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { DECK, room } from '../test/fixtures'
+import type { Dish } from '../api/types'
+import { useBasket } from '../basket/useBasket'
+import { DECK, dish, room } from '../test/fixtures'
 import { apiError, fakeApi } from '../test/fakeApi'
 import { renderWithClient } from '../test/render'
 import { SwipeDeck } from './SwipeDeck'
 
-function renderDeck(startIndex = 0) {
+const FULL = [1, 2, 3, 4, 5].map((id) => dish(id, `Món ${id}`))
+const inBasket = () => (JSON.parse(localStorage.getItem('bitee.basket')!) as Dish[]).map((d) => d.id)
+
+function renderDeck(startIndex = 0, { paused = false } = {}) {
+  const onOpenBasket = vi.fn()
   const onFinished = vi.fn()
   const onRestart = vi.fn()
-  renderWithClient(
-    <SwipeDeck
-      code="ABC234"
-      memberToken="token-1"
-      deck={DECK}
-      startIndex={startIndex}
-      onFinished={onFinished}
-      onRestart={onRestart}
-    />,
-  )
-  return { onFinished, onRestart }
+  function Deck() {
+    return (
+      <SwipeDeck
+        basket={useBasket()}
+        paused={paused}
+        onOpenBasket={onOpenBasket}
+        code="ABC234"
+        memberToken="token-1"
+        deck={DECK}
+        startIndex={startIndex}
+        onFinished={onFinished}
+        onRestart={onRestart}
+      />
+    )
+  }
+  renderWithClient(<Deck />)
+  return { onFinished, onRestart, onOpenBasket }
 }
 
 const topCard = () => screen.getAllByRole('heading', { level: 2 }).at(-1)?.textContent
@@ -48,6 +60,52 @@ describe('SwipeDeck', () => {
     expect(calls).toHaveLength(1)
     expect(calls[0].body).toEqual({ dishId: 11, liked: true })
     expect(onFinished).not.toHaveBeenCalled()
+    expect(inBasket()).toEqual([11])
+  })
+
+  it('takes the dish back out of the basket when considering it fails', async () => {
+    fakeApi({ 'POST /rooms/ABC234/swipes': () => 'network-error' })
+    renderDeck()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem xét' }))
+
+    await screen.findByRole('alert')
+    expect(topCard()).toBe('Phở bò')
+    expect(inBasket()).toEqual([])
+  })
+
+  it('keeps the card and opens the basket when it is full', () => {
+    localStorage.setItem('bitee.basket', JSON.stringify(FULL))
+    const calls = fakeApi({})
+    const { onOpenBasket } = renderDeck()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem xét' }))
+
+    expect(onOpenBasket).toHaveBeenCalledWith(DECK[0])
+    expect(topCard()).toBe('Phở bò')
+    expect(calls).toHaveLength(0)
+  })
+
+  it('does not add a dish twice, even to a full basket', async () => {
+    localStorage.setItem('bitee.basket', JSON.stringify([DECK[0], ...FULL.slice(1)]))
+    const calls = fakeApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
+    const { onOpenBasket } = renderDeck()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem xét' }))
+
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(onOpenBasket).not.toHaveBeenCalled()
+    expect(inBasket()).toEqual([11, 2, 3, 4, 5])
+  })
+
+  it('ignores the keys while the basket is open', () => {
+    const calls = fakeApi({})
+    renderDeck(0, { paused: true })
+
+    fireEvent.keyDown(window, { key: 'ArrowUp' })
+
+    expect(calls).toHaveLength(0)
+    expect(topCard()).toBe('Phở bò')
   })
 
   it('chooses a dish only after confirmation', async () => {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useDeck, useRoom } from '../api/queries'
-import type { Room } from '../api/types'
+import type { Dish, Room } from '../api/types'
+import type { Basket } from '../basket/useBasket'
 import { ErrorState } from '../ui/ErrorState'
 import { LoadingState } from '../ui/LoadingState'
 import { SwipeDeck } from './SwipeDeck'
@@ -9,12 +10,24 @@ interface SwipeScreenProps {
   code: string
   memberId: number
   memberToken: string
+  basket: Basket
+  paused: boolean
+  onOpenBasket: (waiting?: Dish) => void
   onFinished: (room: Room) => void
   onRestart: () => void
 }
 
 /** Loads the room and its deck, then shows the card stack from the first card not yet swiped. */
-export function SwipeScreen({ code, memberId, memberToken, onFinished, onRestart }: SwipeScreenProps) {
+export function SwipeScreen({
+  code,
+  memberId,
+  memberToken,
+  basket,
+  paused,
+  onOpenBasket,
+  onFinished,
+  onRestart,
+}: SwipeScreenProps) {
   const room = useRoom(code)
   const deck = useDeck(code)
   const closedRoom = room.data && room.data.status !== 'OPEN' ? room.data : null
@@ -47,6 +60,9 @@ export function SwipeScreen({ code, memberId, memberToken, onFinished, onRestart
       memberToken={memberToken}
       deck={deck.data}
       startIndex={swiped}
+      basket={basket}
+      paused={paused}
+      onOpenBasket={onOpenBasket}
       onFinished={onFinished}
       onRestart={onRestart}
     />
