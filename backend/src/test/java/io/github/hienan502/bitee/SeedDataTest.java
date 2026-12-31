@@ -139,4 +139,25 @@ class SeedDataTest extends AbstractIntegrationTest {
                 assertThat(publicDir.resolve(url.substring(1))).isRegularFile());
     }
 
+    @Test
+    void everyDishCanBeEatenOutOrCooked() {
+        List<String> neither = jdbc.queryForList("""
+                SELECT d.name FROM dish d
+                WHERE NOT d.eat_out AND NOT EXISTS (SELECT 1 FROM recipe r WHERE r.dish_id = d.id)
+                """, String.class);
+
+        assertThat(neither).isEmpty();
+    }
+
+    @Test
+    void everyRecipeHasIngredientsAndSteps() {
+        List<String> incomplete = jdbc.queryForList("""
+                SELECT d.name FROM recipe r JOIN dish d ON d.id = r.dish_id
+                WHERE NOT EXISTS (SELECT 1 FROM recipe_ingredient i WHERE i.dish_id = r.dish_id)
+                   OR NOT EXISTS (SELECT 1 FROM recipe_step s WHERE s.dish_id = r.dish_id)
+                """, String.class);
+
+        assertThat(incomplete).isEmpty();
+    }
+
 }
