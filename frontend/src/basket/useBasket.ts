@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer } from 'react'
 import type { Dish } from '../api/types'
-import { BASKET_LIMIT, basketReducer, type PreviousBasket } from './basketState'
+import { basketReducer, isFull, type PreviousBasket } from './basketState'
 import { localDay } from './day'
 import { loadBasket, saveBasket } from './storage'
 
@@ -9,6 +9,8 @@ export interface Basket {
   previous: PreviousBasket[]
   has: (dishId: number) => boolean
   isFull: boolean
+  limited: boolean
+  setLimited: (limited: boolean) => void
   /** No effect when the dish is already in, or the basket is full. */
   add: (dish: Dish) => void
   remove: (dishId: number) => void
@@ -42,7 +44,9 @@ export function useBasket(): Basket {
     dishes: state.dishes,
     previous: state.previous,
     has: (dishId) => state.dishes.some((d) => d.id === dishId),
-    isFull: state.dishes.length >= BASKET_LIMIT,
+    isFull: isFull(state),
+    limited: state.limited,
+    setLimited: useCallback((limited) => dispatch({ type: 'limit', limited }), []),
     add: useCallback((dish) => dispatch({ type: 'add', dish, today: localDay() }), []),
     remove: useCallback((dishId) => dispatch({ type: 'remove', dishId }), []),
     settle: useCallback((chosen) => dispatch({ type: 'settle', chosen }), []),

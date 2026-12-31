@@ -55,18 +55,18 @@ describe('App', () => {
     const calls = soloApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
     const first = renderWithClient(<App />)
     fireEvent.click(await screen.findByRole('button', { name: 'Xem xét' }))
-    expect(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 10 món' })).toBeInTheDocument()
     await waitFor(() => expect(calls.some((c) => c.path.endsWith('/swipes'))).toBe(true))
 
     first.unmount()
     renderWithClient(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 10 món' }))
     fireEvent.click(screen.getByRole('button', { name: 'Chốt Phở bò' }))
 
     expect(await screen.findByRole('heading', { name: 'Chốt món!' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls.at(-1)?.body).toEqual({ dishId: 11 })
-    expect(loadBasket()).toMatchObject({ dishes: [], previous: [{ dishes: [{ id: 11 }], chosen: { id: 11 } }] })
+    expect(loadBasket()).toMatchObject({ dishes: [], previous: [{ dishes: [{ id: 11 }], chosen: { id: 11 } }], limited: true })
   })
 
   it.each([
@@ -111,27 +111,27 @@ describe('App', () => {
     soloApi()
     renderWithClient(<App />)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 0 trên 5 món' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Giỏ xem xét: 0 trên 10 món' }))
     expect(screen.getByText('31/01')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /^Khôi phục giỏ 1/ }))
 
     expect(screen.getByRole('button', { name: 'Chốt Bún chả' })).toBeInTheDocument()
     expect(screen.queryByText(/Giỏ trước đó/)).not.toBeInTheDocument()
-    expect(loadBasket()).toEqual({ day: localDay(), dishes: [DECK[0], DECK[1]], previous: [] })
+    expect(loadBasket()).toEqual({ day: localDay(), dishes: [DECK[0], DECK[1]], previous: [], limited: true })
   })
 
   it('puts the basket away when the app comes back to the front on another day', async () => {
     storeBasket([DECK[0]])
     soloApi()
     renderWithClient(<App />)
-    await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 5 món' })
+    await screen.findByRole('button', { name: 'Giỏ xem xét: 1 trên 10 món' })
 
     const tomorrow = new Date()
     tomorrow.setDate(tomorrow.getDate() + 1)
     vi.useFakeTimers({ now: tomorrow, toFake: ['Date'] })
     try {
       fireEvent(document, new Event('visibilitychange'))
-      expect(screen.getByRole('button', { name: 'Giỏ xem xét: 0 trên 5 món' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Giỏ xem xét: 0 trên 10 món' })).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }

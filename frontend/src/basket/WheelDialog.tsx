@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { errorMessage } from '../api/messages'
 import type { Dish } from '../api/types'
 import { Modal } from '../ui/Modal'
-import { pickSlice, rotationTo } from './wheelMath'
+import { LABEL_RADIUS, labelFit, pickSlice, rotationTo } from './wheelMath'
 
 interface WheelDialogProps {
   /** At least 2. */
@@ -90,29 +90,37 @@ export function WheelDialog({ dishes, isChoosing, error, onChoose, onBack }: Whe
 const PRIMARY = 'min-h-12 rounded-xl bg-gray-900 text-lg font-medium text-white disabled:opacity-40'
 const SECONDARY = 'min-h-12 rounded-xl border border-gray-300 text-lg disabled:opacity-40'
 
-// Plain tints that differ between neighbours for 2 to 5 slices; real colours come with the design.
+// Plain tints that differ between neighbours; real colours come with the design.
 const FILLS = ['fill-gray-100', 'fill-gray-300', 'fill-gray-200', 'fill-gray-400', 'fill-gray-300']
+
+function fillOf(index: number, count: number): string {
+  // The last slice also touches the first, so it must not start the cycle again.
+  const wrapsToFirst = index === count - 1 && index % FILLS.length === 0
+  return wrapsToFirst ? 'fill-gray-200' : FILLS[index % FILLS.length]
+}
 
 function Slice({ name, index, count }: { name: string; index: number; count: number }) {
   const angle = 360 / count
   const start = pointAt(index * angle)
   const end = pointAt((index + 1) * angle)
+  const { fontSize, maxChars } = labelFit(count)
   return (
     <g>
       <path
         d={`M0 0 L${start} A100 100 0 0 1 ${end} Z`}
-        className={`${FILLS[index % FILLS.length]} stroke-white`}
+        className={`${fillOf(index, count)} stroke-white`}
         strokeWidth="1.5"
       />
       {/* Written along the middle of the slice, from the rim inwards. */}
       <text
         transform={`rotate(${(index + 0.5) * angle - 90})`}
-        x="93"
+        x={LABEL_RADIUS}
         textAnchor="end"
         dominantBaseline="middle"
-        className="fill-gray-900 text-[9px] font-medium"
+        fontSize={fontSize}
+        className="fill-gray-900 font-medium"
       >
-        {name.length > 18 ? `${name.slice(0, 17)}…` : name}
+        {name.length > maxChars ? `${name.slice(0, maxChars - 1)}…` : name}
       </text>
     </g>
   )

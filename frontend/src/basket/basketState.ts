@@ -1,6 +1,7 @@
 import type { Dish } from '../api/types'
 
-export const BASKET_LIMIT = 5
+/** Applies unless the person turns the limit off. */
+export const BASKET_LIMIT = 10
 /** How many earlier baskets can be restored. */
 export const PREVIOUS_LIMIT = 3
 
@@ -18,6 +19,12 @@ export interface BasketState {
   dishes: Dish[]
   /** Newest first; never contains an empty basket. */
   previous: PreviousBasket[]
+  /** Whether {@link BASKET_LIMIT} applies. A preference: it outlives the basket. */
+  limited: boolean
+}
+
+export function isFull({ dishes, limited }: BasketState): boolean {
+  return limited && dishes.length >= BASKET_LIMIT
 }
 
 export type BasketAction =
@@ -29,11 +36,13 @@ export type BasketAction =
   | { type: 'open'; today: string }
   /** Swaps an earlier basket with the current one. */
   | { type: 'restore'; index: number; today: string }
+  /** Turning the limit on keeps the dishes already over it. */
+  | { type: 'limit'; limited: boolean }
 
 export function basketReducer(state: BasketState, action: BasketAction): BasketState {
   switch (action.type) {
     case 'add':
-      if (state.dishes.length >= BASKET_LIMIT || state.dishes.some((d) => d.id === action.dish.id)) return state
+      if (isFull(state) || state.dishes.some((d) => d.id === action.dish.id)) return state
       return {
         ...state,
         day: state.dishes.length === 0 ? action.today : state.day,
@@ -51,6 +60,8 @@ export function basketReducer(state: BasketState, action: BasketAction): BasketS
       const others = { ...state, previous: state.previous.filter((_, i) => i !== action.index) }
       return { ...archive(others, null), day: action.today, dishes: restored.dishes }
     }
+    case 'limit':
+      return { ...state, limited: action.limited }
   }
 }
 
@@ -58,5 +69,5 @@ export function basketReducer(state: BasketState, action: BasketAction): BasketS
 function archive(state: BasketState, chosen: Dish | null): BasketState {
   if (state.dishes.length === 0) return state
   const { day, dishes, previous } = state
-  return { day, dishes: [], previous: [{ day, dishes, chosen }, ...previous].slice(0, PREVIOUS_LIMIT) }
+  return { ...state, dishes: [], previous: [{ day, dishes, chosen }, ...previous].slice(0, PREVIOUS_LIMIT) }
 }

@@ -8,11 +8,13 @@ function renderDialog(overrides: Partial<Parameters<typeof BasketDialog>[0]> = {
     dishes: DECK,
     previous: [],
     waiting: null,
+    limited: true,
     isChoosing: false,
     error: null,
     onRemove: vi.fn(),
     onChoose: vi.fn(),
     onRestore: vi.fn(),
+    onLimitedChange: vi.fn(),
     onClose: vi.fn(),
     ...overrides,
   }
@@ -34,7 +36,15 @@ describe('BasketDialog', () => {
 
   it('names the dish that did not fit', () => {
     renderDialog({ waiting: DECK[2] })
-    expect(screen.getByRole('status')).toHaveTextContent('Bỏ bớt một món rồi thêm Bánh cuốn nhé.')
+    expect(screen.getByRole('status')).toHaveTextContent('Giỏ đã đủ 10 món. Bỏ bớt món hoặc tắt giới hạn rồi thêm Bánh cuốn nhé.')
+  })
+
+  it('turns the limit off', () => {
+    const { onLimitedChange } = renderDialog()
+    const limit = screen.getByRole('switch', { name: 'Giới hạn 10 món' })
+    expect(limit).toBeChecked()
+    fireEvent.click(limit)
+    expect(onLimitedChange).toHaveBeenCalledWith(false)
   })
 
   it('shows earlier baskets with the chosen dish, and restores one', () => {

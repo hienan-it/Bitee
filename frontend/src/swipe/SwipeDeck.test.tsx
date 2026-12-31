@@ -7,7 +7,7 @@ import { apiError, fakeApi } from '../test/fakeApi'
 import { renderWithClient } from '../test/render'
 import { SwipeDeck } from './SwipeDeck'
 
-const FULL = [1, 2, 3, 4, 5].map((id) => dish(id, `Món ${id}`))
+const FULL = Array.from({ length: 10 }, (_, i) => i + 1).map((id) => dish(id, `Món ${id}`))
 const inBasket = () => loadBasket().dishes.map((d) => d.id)
 
 function renderDeck(startIndex = 0, { paused = false } = {}) {
@@ -86,6 +86,18 @@ describe('SwipeDeck', () => {
     expect(calls).toHaveLength(0)
   })
 
+  it('adds beyond 10 dishes when the limit is off', async () => {
+    storeBasket(FULL, { limited: false })
+    const calls = fakeApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
+    const { onOpenBasket } = renderDeck()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem xét' }))
+
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(onOpenBasket).not.toHaveBeenCalled()
+    expect(inBasket()).toHaveLength(11)
+  })
+
   it('does not add a dish twice, even to a full basket', async () => {
     storeBasket([DECK[0], ...FULL.slice(1)])
     const calls = fakeApi({ 'POST /rooms/ABC234/swipes': () => ({ body: room() }) })
@@ -95,7 +107,7 @@ describe('SwipeDeck', () => {
 
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(onOpenBasket).not.toHaveBeenCalled()
-    expect(inBasket()).toEqual([11, 2, 3, 4, 5])
+    expect(inBasket()).toEqual([11, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 
   it('ignores the keys while the basket is open', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DECK, dish } from '../test/fixtures'
-import { basketReducer, type BasketState } from './basketState'
+import { basketReducer, isFull, type BasketState } from './basketState'
 import { dayLabel, localDay } from './day'
 import { loadBasket, saveBasket } from './storage'
 
@@ -12,6 +12,7 @@ const state = (overrides: Partial<BasketState> = {}): BasketState => ({
   day: YESTERDAY,
   dishes: [PHO],
   previous: [],
+  limited: true,
   ...overrides,
 })
 const old = (id: number) => ({ day: '2026-12-01', dishes: [dish(id, `Món ${id}`)], chosen: null })
@@ -51,6 +52,24 @@ describe('basketReducer', () => {
     expect(next.dishes.map((d) => d.id)).toEqual([3])
     expect(next.previous.map((b) => b.dishes[0].id)).toEqual([BANH_CUON.id, 1, 2])
   })
+
+  it('applies the limit of 10 only while it is on, and drops nothing when turned back on', () => {
+    const ten = state({ dishes: Array.from({ length: 10 }, (_, i) => dish(i + 1, `Món ${i + 1}`)) })
+    const add = { type: 'add', dish: PHO, today: TODAY } as const
+    expect(isFull(ten)).toBe(true)
+    expect(basketReducer(ten, add).dishes).toHaveLength(10)
+
+    const eleven = basketReducer(basketReducer(ten, { type: 'limit', limited: false }), add)
+    expect(eleven.dishes).toHaveLength(11)
+    const limitedAgain = basketReducer(eleven, { type: 'limit', limited: true })
+    expect(limitedAgain.dishes).toHaveLength(11)
+    expect(isFull(limitedAgain)).toBe(true)
+  })
+
+  it('keeps the limit preference when the basket is put away', () => {
+    const next = basketReducer(state({ limited: false }), { type: 'settle', chosen: PHO })
+    expect(next.limited).toBe(false)
+  })
 })
 
 describe('days', () => {
@@ -65,13 +84,13 @@ describe('days', () => {
 
 describe('basket storage', () => {
   it('returns what was saved', () => {
-    const saved = state({ previous: [old(1)] })
+    const saved = state({ previous: [old(1)], limited: false })
     saveBasket(saved)
     expect(loadBasket()).toEqual(saved)
   })
 
   it('ignores corrupt or foreign data', () => {
-    const empty = { day: '', dishes: [], previous: [] }
+    const empty = { day: '', dishes: [], previous: [], limited: true }
     localStorage.setItem('bitee.basket', '{oops')
     expect(loadBasket()).toEqual(empty)
     localStorage.setItem('bitee.basket', JSON.stringify({ dishes: [null, { id: 'x' }, PHO], previous: [null, {}] }))

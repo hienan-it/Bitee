@@ -57,5 +57,5 @@ export const TAG_GROUPS: TagGroup[] = [
 
 /** Puts a basket on the device, filled today unless said otherwise. */
 export function storeBasket(dishes: Dish[], overrides: Partial<BasketState> = {}): void {
-  saveBasket({ day: localDay(), dishes, previous: [], ...overrides })
+  saveBasket({ day: localDay(), dishes, previous: [], limited: true, ...overrides })
 }

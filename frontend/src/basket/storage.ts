@@ -1,5 +1,5 @@
 import type { Dish } from '../api/types'
-import { BASKET_LIMIT, PREVIOUS_LIMIT, type BasketState, type PreviousBasket } from './basketState'
+import { PREVIOUS_LIMIT, type BasketState, type PreviousBasket } from './basketState'
 
 // The baskets live on the device, not on the server (ADR 014). Whole dishes are kept, so they can
 // be shown without a request.
@@ -15,10 +15,12 @@ export function loadBasket(): BasketState {
       previous: Array.isArray(value?.previous)
         ? value.previous.map(toPrevious).filter((b) => b !== null).slice(0, PREVIOUS_LIMIT)
         : [],
+      // Baskets saved before the switch existed have no value: the limit applies.
+      limited: value?.limited !== false,
     }
   } catch {
     // Corrupt or unavailable storage: an empty basket.
-    return { day: '', dishes: [], previous: [] }
+    return { day: '', dishes: [], previous: [], limited: true }
   }
 }
 
@@ -37,7 +39,7 @@ function toPrevious(value: Partial<PreviousBasket> | null): PreviousBasket | nul
 }
 
 function toDishes(value: unknown): Dish[] {
-  return Array.isArray(value) ? value.filter(isDish).slice(0, BASKET_LIMIT) : []
+  return Array.isArray(value) ? value.filter(isDish) : []
 }
 
 function isDish(value: unknown): value is Dish {
