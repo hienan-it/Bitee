@@ -37,13 +37,16 @@ A restaurant list inside the app (location-based, with ratings) is also out: v1.
 
 ## 2. Data model
 
-Six tables. No user table — members join with a display name.
+Nine tables. No user table — members join with a display name.
 
 | Table | Columns | Notes |
 |---|---|---|
-| `dish` | id, name, description, image_url, image_author, image_license, image_license_url, image_source_url, region, price_level, is_active | Seeded by Flyway migration (`R__` or `V` data script). The four `image_*` credit columns are null while the dish uses a placeholder (ADR 011) |
+| `dish` | id, name, description, image_url, image_author, image_license, image_license_url, image_source_url, region, price_level, is_active, eat_out | Seeded by Flyway migration (`R__` or `V` data script). The four `image_*` credit columns are null while the dish uses a placeholder (ADR 011) |
 | `tag` | id, name, type (`MEAL`, `TASTE`, `STYLE`) | |
 | `dish_tag` | dish_id, tag_id | PK (dish_id, tag_id) |
+| `recipe` | dish_id, role (`MAIN`, `SOUP`, `VEGETABLE`, `ONE_DISH`), servings_min/max, minutes_min/max, time_note, note, source, source_url | PK dish_id. A dish can be cooked when it has a recipe (ADR 015) |
+| `recipe_ingredient` | dish_id, position, name, amount, note | PK (dish_id, position). Amount is text |
+| `recipe_step` | dish_id, position, title, instruction | PK (dish_id, position) |
 | `room` | id, code, status (`OPEN`, `MATCHED`, `EXHAUSTED`, `EXPIRED`), filters (jsonb), shuffle_seed, matched_dish_id, created_at, expires_at | `code`: 6-char URL-safe, unique. Expires ~2h after creation |
 | `room_member` | id, room_id, display_name, session_token, joined_at, finished_at | `session_token` stored client-side to rejoin; send as `X-Member-Token` header |
 | `swipe` | id, room_id, member_id, dish_id, liked, created_at | **Unique (room_id, member_id, dish_id)** |
@@ -86,6 +89,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/dishes?tags=...&region=...` | List dishes (solo browsing / debug) |
+| GET | `/dishes/{dishId}/recipe` | Recipe of a dish: `{ dishId, role, servings: { min, max }, minutes: { min, max }, timeNote, ingredients: [{ name, amount, note }], steps: [{ title, instruction }], note, source, sourceUrl }` |
 | GET | `/tags` | Tags grouped by type, for filter UI |
 | POST | `/rooms` | Body `{ displayName?, filters?: { tags, regions }, solo }` → 201 `{ code, memberId, memberToken, room }`. Only `solo=true` until Phase 3 |
 | POST | `/rooms/{code}/members` | Body `{ displayName }` → `{ memberToken }` |
@@ -111,6 +115,7 @@ A scheduled job marks rooms past `expires_at` as `EXPIRED` (every 5 min).
 | 404 | `ROOM_NOT_FOUND` | No room with that code |
 | 409 | `ROOM_CLOSED` | New swipe in a room that is not `OPEN`, or choosing another dish after the Match |
 | 409 | `ROOM_EXPIRED` | New swipe or choice after `expires_at` |
+| 404 | `RECIPE_NOT_FOUND` | The dish has no recipe or does not exist |
 | 404 | `NOT_FOUND` | Unknown path |
 | 429 | `RATE_LIMITED` | Too many room creations or swipes from one IP; `Retry-After` says when to retry (ADR 013) |
 | 4xx | status name (e.g. `METHOD_NOT_ALLOWED`) | Other client errors |

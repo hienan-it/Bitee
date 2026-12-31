@@ -112,12 +112,15 @@ flowchart LR
     l --> ws["SimpMessagingTemplate<br/>/topic/rooms/{code}"]
 ```
 
-### 5.3 Data model (V1__init.sql)
+### 5.3 Data model (V1, V6)
 
 ```mermaid
 erDiagram
     DISH ||--o{ DISH_TAG : has
     TAG  ||--o{ DISH_TAG : labels
+    DISH ||--o| RECIPE : "cooked with"
+    RECIPE ||--o{ RECIPE_INGREDIENT : lists
+    RECIPE ||--o{ RECIPE_STEP : lists
     ROOM ||--o{ ROOM_MEMBER : contains
     ROOM ||--o{ SWIPE : records
     ROOM_MEMBER ||--o{ SWIPE : makes
@@ -131,6 +134,28 @@ erDiagram
         varchar region
         smallint price_level
         boolean is_active
+        boolean eat_out
+    }
+    RECIPE {
+        bigint dish_id PK
+        varchar role
+        smallint servings_min
+        smallint servings_max
+        smallint minutes_min
+        smallint minutes_max
+        varchar source
+    }
+    RECIPE_INGREDIENT {
+        bigint dish_id PK
+        smallint position PK
+        varchar name
+        varchar amount
+    }
+    RECIPE_STEP {
+        bigint dish_id PK
+        smallint position PK
+        varchar title
+        varchar instruction
     }
     TAG {
         bigint id PK

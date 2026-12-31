@@ -20,7 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 class MigrationsTest extends AbstractIntegrationTest {
 
     private static final List<String> EXPECTED_TABLES =
-            List.of("dish", "tag", "dish_tag", "room", "room_member", "swipe");
+            List.of("dish", "tag", "dish_tag", "room", "room_member", "swipe",
+                    "recipe", "recipe_ingredient", "recipe_step");
 
     @Autowired
     private Flyway flyway;

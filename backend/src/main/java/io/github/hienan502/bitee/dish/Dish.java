@@ -51,6 +51,10 @@ public class Dish {
     @Column(name = "is_active", nullable = false)
     private boolean active;
 
+    /** Something to go out for. Whether it can be cooked depends on having a recipe (ADR 015). */
+    @Column(name = "eat_out", nullable = false)
+    private boolean eatOut;
+
     @ManyToMany
     @JoinTable(
             name = "dish_tag",
@@ -104,6 +108,10 @@ public class Dish {
 
     public boolean isActive() {
         return active;
+    }
+
+    public boolean isEatOut() {
+        return eatOut;
     }
 
     public Set<Tag> getTags() {
