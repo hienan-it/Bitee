@@ -12,7 +12,7 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 | 0.1.0 | `version/0.1.0` | Phase 1 | Done, released 2026-12-24 ([notes](./releases/v0.1.0.md)) |
 | 1.0.0 | `version/1.0.0` | Phase 2 | Done, released 2026-12-25 ([notes](./releases/v1.0.0.md)) |
 | 1.1.0 | `version/1.1.0` | Phase 5 | Done, released 2026-12-30 ([notes](./releases/v1.1.0.md)) |
-| 1.2.0 | `version/1.2.0` | Phase 7 | In progress, waiting for the first recipes ([plan](./releases/v1.2.0.md)) |
+| 1.2.0 | `version/1.2.0` | Phase 7 | In progress ([plan](./releases/v1.2.0.md)) |
 | 1.3.0 | `version/1.3.0` | Phase 6 | Planned |
 | 1.4.0 | `version/1.4.0` | Phase 4 | Planned, gated on the Figma design |
 | — | — | Phase 3 (group rooms) | Deferred |
@@ -76,6 +76,7 @@ Direction change: complete the journey for one person before group rooms ([ADR 0
 - [ ] **P7-3 Mode switch** — "Ăn ngoài | Tự nấu" on the swipe screen; each deck resumes, the basket is shared, last mode remembered.
 - [ ] **P7-4 Recipe screen** — from the Match; a dish in both modes offers the recipe and the Maps link.
 - [ ] **P7-5 Meal suggestion** — after a main dish, suggest a soup and a vegetable, each replaceable; skipped for one-dish meals. Pairing rules in an ADR.
+- [ ] **P7-7 Basket limit** — 10 dishes by default instead of 5, and the person can change it or turn it off. The wheel must stay readable with more slices.
 - [ ] **P7-6 Release `v1.2.0`**.
 
 ## Phase 6 — Before the swipe: a deck worth swiping (v1.3.0)
