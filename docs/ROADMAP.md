@@ -12,7 +12,7 @@ Each version has its own branch and tag ([WORKFLOW](./WORKFLOW.md)); each task i
 | 0.1.0 | `version/0.1.0` | Phase 1 | Done, released 2026-12-24 ([notes](./releases/v0.1.0.md)) |
 | 1.0.0 | `version/1.0.0` | Phase 2 | Done, released 2026-12-25 ([notes](./releases/v1.0.0.md)) |
 | 1.1.0 | `version/1.1.0` | Phase 5 | Done, released 2026-12-30 ([notes](./releases/v1.1.0.md)) |
-| 1.2.0 | `version/1.2.0` | Phase 7 | Next, needs the owner's recipes |
+| 1.2.0 | `version/1.2.0` | Phase 7 | In progress, waiting for the first recipes ([plan](./releases/v1.2.0.md)) |
 | 1.3.0 | `version/1.3.0` | Phase 6 | Planned |
 | 1.4.0 | `version/1.4.0` | Phase 4 | Planned, gated on the Figma design |
 | — | — | Phase 3 (group rooms) | Deferred |
