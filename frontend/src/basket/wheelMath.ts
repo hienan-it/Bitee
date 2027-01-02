@@ -1,4 +1,6 @@
 const FULL_TURNS = 5
+/** Where labels start, just inside the rim. */
+export const LABEL_RADIUS = 93
 
 /** Every slice is equally likely. */
 export function pickSlice(count: number, random = Math.random): number {
@@ -15,6 +17,17 @@ export function rotationTo(slice: number, count: number, current: number, random
   const point = (slice + 0.5 + (random() - 0.5) * 0.7) * angle
   const missing = (((-point - current) % 360) + 360) % 360
   return current + FULL_TURNS * 360 + missing
+}
+
+/**
+ * Label size on a wheel of radius 100, and how many characters fit between the rim and the point
+ * where neighbouring labels would touch. Labels only shrink from about 20 slices.
+ */
+export function labelFit(count: number): { fontSize: number; maxChars: number } {
+  const fontSize = Math.max(5, Math.min(9, 180 / count))
+  const innerRadius = (fontSize * count) / (2 * Math.PI)
+  const maxChars = Math.floor((LABEL_RADIUS - innerRadius) / (fontSize * 0.5))
+  return { fontSize, maxChars: Math.max(4, Math.min(18, maxChars)) }
 }
 
 /** The slice under the pointer at a given rotation. */

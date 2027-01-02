@@ -137,7 +137,7 @@ export function SwipeDeck({
           {Math.min(index + 1, deck.length)} / {deck.length}
         </p>
         <div className="justify-self-end">
-          <BasketButton ref={basketButton} count={basket.dishes.length} onClick={() => onOpenBasket()} />
+          <BasketButton limited={basket.limited} ref={basketButton} count={basket.dishes.length} onClick={() => onOpenBasket()} />
         </div>
       </div>
 

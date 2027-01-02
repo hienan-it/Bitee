@@ -96,7 +96,7 @@ function App() {
         <>
           {basket.dishes.length + basket.previous.length > 0 && (
             <div className="mb-3 self-end">
-              <BasketButton count={basket.dishes.length} onClick={() => showBasket()} />
+              <BasketButton count={basket.dishes.length} limited={basket.limited} onClick={() => showBasket()} />
             </div>
           )}
           <FilterScreen key={JSON.stringify(filters)} initialFilters={filters} onStarted={start} />
@@ -114,10 +114,12 @@ function App() {
           dishes={basket.dishes}
           previous={basket.previous}
           waiting={basket.isFull ? openBasket.waiting : null}
+          limited={basket.limited}
           isChoosing={choose.isPending}
           error={choose.error}
           onRemove={basket.remove}
           onRestore={basket.restore}
+          onLimitedChange={basket.setLimited}
           onChoose={(dish) => choose.mutate(dish)}
           onClose={closeBasket}
         />

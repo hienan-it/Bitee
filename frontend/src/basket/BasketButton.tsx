@@ -4,20 +4,22 @@ import { BASKET_LIMIT } from './basketState'
 
 interface BasketButtonProps {
   count: number
+  /** Shows "3/10" instead of "3". */
+  limited: boolean
   onClick: () => void
   /** The element considered cards fly into. */
   ref?: Ref<HTMLButtonElement>
 }
 
 /** Opens the basket; bumps when the count changes. Plain icon until the Figma design. */
-export function BasketButton({ count, onClick, ref }: BasketButtonProps) {
+export function BasketButton({ count, limited, onClick, ref }: BasketButtonProps) {
   const reduceMotion = useReducedMotion()
   return (
     <button
       ref={ref}
       type="button"
       onClick={onClick}
-      aria-label={`Giỏ xem xét: ${count} trên ${BASKET_LIMIT} món`}
+      aria-label={limited ? `Giỏ xem xét: ${count} trên ${BASKET_LIMIT} món` : `Giỏ xem xét: ${count} món`}
       className="flex min-h-11 items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 text-sm font-medium"
     >
       <motion.svg
@@ -38,7 +40,7 @@ export function BasketButton({ count, onClick, ref }: BasketButtonProps) {
         <path d="M7 10a5 5 0 0 1 10 0" />
         <path d="M9.5 13.5v3M14.5 13.5v3" />
       </motion.svg>
-      {count}/{BASKET_LIMIT}
+      {limited ? `${count}/${BASKET_LIMIT}` : count}
     </button>
   )
 }

@@ -3,7 +3,7 @@ import { errorMessage } from '../api/messages'
 import type { Dish } from '../api/types'
 import { PRICE_LABELS, REGION_LABELS } from '../swipe/labels'
 import { Modal } from '../ui/Modal'
-import type { PreviousBasket } from './basketState'
+import { BASKET_LIMIT, type PreviousBasket } from './basketState'
 import { PreviousBaskets } from './PreviousBaskets'
 import { WheelDialog } from './WheelDialog'
 
@@ -12,11 +12,13 @@ interface BasketDialogProps {
   previous: PreviousBasket[]
   /** A dish that did not fit: explains why the basket opened. */
   waiting: Dish | null
+  limited: boolean
   isChoosing: boolean
   error: Error | null
   onRemove: (dishId: number) => void
   onChoose: (dish: Dish) => void
   onRestore: (index: number) => void
+  onLimitedChange: (limited: boolean) => void
   onClose: () => void
 }
 
@@ -26,11 +28,13 @@ export function BasketDialog({
   dishes,
   previous,
   waiting,
+  limited,
   isChoosing,
   error,
   onRemove,
   onChoose,
   onRestore,
+  onLimitedChange,
   onClose,
 }: BasketDialogProps) {
   const [wheelOpen, setWheelOpen] = useState(false)
@@ -51,9 +55,23 @@ export function BasketDialog({
     <Modal title="Đang xem xét" onClose={onClose}>
       {waiting && (
         <p role="status" className="rounded-xl bg-amber-50 p-3 text-center text-sm text-amber-900">
-          Giỏ đã đủ món. Bỏ bớt một món rồi thêm {waiting.name} nhé.
+          Giỏ đã đủ {BASKET_LIMIT} món. Bỏ bớt món hoặc tắt giới hạn rồi thêm {waiting.name} nhé.
         </p>
       )}
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
+        Giới hạn {BASKET_LIMIT} món
+        <input
+          type="checkbox"
+          role="switch"
+          checked={limited}
+          onChange={(event) => onLimitedChange(event.target.checked)}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className="relative h-7 w-12 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-gray-900 peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+        />
+      </label>
       {dishes.length === 0 ? (
         <p className="py-4 text-center text-gray-500">Chưa có món nào. Vuốt lên để thêm món vào đây.</p>
       ) : (

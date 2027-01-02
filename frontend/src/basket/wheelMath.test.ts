@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pickSlice, rotationTo, sliceAt } from './wheelMath'
+import { labelFit, pickSlice, rotationTo, sliceAt } from './wheelMath'
 
 describe('wheel', () => {
   it('gives every slice the same share of the random range', () => {
@@ -19,5 +19,17 @@ describe('wheel', () => {
         }
       }
     }
+  })
+})
+
+describe('labelFit', () => {
+  it('keeps the usual size up to 20 slices, then shrinks', () => {
+    expect(labelFit(5)).toEqual({ fontSize: 9, maxChars: 18 })
+    expect(labelFit(20).fontSize).toBe(9)
+    expect(labelFit(40).fontSize).toBeLessThan(9)
+  })
+
+  it('leaves room for a readable label on a big wheel', () => {
+    for (const count of [10, 20, 40]) expect(labelFit(count).maxChars).toBeGreaterThanOrEqual(12)
   })
 })

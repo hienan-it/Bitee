@@ -11,7 +11,7 @@ Helps one person (and later, a group of 2–6) decide what to eat in under 2 min
 Core loop:
 1. **Before**: choose to eat out or cook (v1.2.0). The deck is built from your taste, the meal and what you ate recently (v1.3.0; until then: tag filters and a shuffle).
 2. **Swipe** dish cards: left = pass, up = consider, right = choose, each also a button. Cards are always dishes, never restaurants. (Solo = a room with one member.)
-3. **Basket**: up to 5 dishes to consider. Remove some, choose one, or spin a wheel. It empties after a choice or on the next day; the last 3 baskets can be restored.
+3. **Basket**: up to 10 dishes to consider, or no limit if the person turns it off (v1.2.0; 5 in v1.1.0). Remove some, choose one, or spin a wheel. It empties after a choice or on the next day; the last 3 baskets can be restored.
 4. The chosen dish is the **Match** (v1.1.0; in v1.0.0 the first right-swipe is the Match).
 5. **After**: find a place on Google Maps (v1.1.0), or open the recipe and complete the meal with a soup and a vegetable (v1.2.0). On the next visit, say whether you ate it and liked it (v1.3.0).
 
@@ -65,7 +65,7 @@ Solo mode reuses the same model: a solo session is a room with one member (simpl
 
 ### Solo: consider and choose (from v1.1.0, P5-1)
 - Pass and consider are swipes (`liked=false` / `liked=true`); neither ends the session. If the basket is full, no swipe is sent.
-- The basket (max 5) and the last 3 previous baskets are client state in `localStorage` (rules in ADR 014). The server does not know them or enforce the limit.
+- The basket (max 10 unless the limit is turned off) and the last 3 previous baskets are client state in `localStorage` (rules in ADR 014). The server does not know them or enforce the limit.
 - When the deck runs out the room becomes `EXHAUSTED`; choosing from the basket is still possible.
 - Choose, in one transaction holding the room row lock: the dish must be active (it may come from an earlier basket, so it need not be in this room's deck) and the room not expired → `UPDATE room SET status='MATCHED', matched_dish_id=? WHERE id=? AND status IN ('OPEN','EXHAUSTED')`. Choosing the same dish again returns the current state; another dish after that is `ROOM_CLOSED`.
 - If the current room is closed or expired, the client creates a new one and chooses there. With two modes (v1.2.0) each mode has its own room.
