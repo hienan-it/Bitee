@@ -3,7 +3,9 @@ package io.github.hienan502.bitee.room;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -86,10 +88,24 @@ class RoomApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.filters.regions[*]", contains("CENTRAL", "SOUTH")))
                 .andExpect(jsonPath("$.deckSize").value(jdbc.queryForObject("""
                         SELECT count(*) FROM dish d
-                        WHERE d.is_active AND d.region IN ('SOUTH', 'CENTRAL')
+                        WHERE d.is_active AND d.eat_out AND d.region IN ('SOUTH', 'CENTRAL')
                           AND EXISTS (SELECT 1 FROM dish_tag dt WHERE dt.dish_id = d.id AND dt.tag_id IN (?, ?))
                         """, Integer.class, cay, chua)))
                 .andExpect(jsonPath("$.members", hasSize(1)));
+    }
+
+    @Test
+    void deckLeavesOutDishesThatAreOnlyCookedAtHome() throws Exception {
+        long monNuoc = tagId("Món nước");
+        String code = createdCode("""
+                { "solo": true, "filters": { "tags": [%d], "regions": ["NATIONWIDE"] } }
+                """.formatted(monNuoc));
+
+        mvc.perform(get("/api/v1/rooms/{code}/deck", code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", not(hasItem("Canh ngao rau ngót"))));
+        mvc.perform(get("/api/v1/dishes").param("tags", String.valueOf(monNuoc)).param("region", "NATIONWIDE"))
+                .andExpect(jsonPath("$[*].name", hasItem("Canh ngao rau ngót")));
     }
 
     @Test
@@ -114,7 +130,7 @@ class RoomApiTest extends AbstractIntegrationTest {
         String code = createdCode("{ \"solo\": true }");
         long seed = jdbc.queryForObject("SELECT shuffle_seed FROM room WHERE code = ?", Long.class, code);
         List<Long> idsInIdOrder = jdbc.queryForList(
-                "SELECT id FROM dish WHERE is_active ORDER BY id", Long.class);
+                "SELECT id FROM dish WHERE is_active AND eat_out ORDER BY id", Long.class);
 
         String deck = mvc.perform(get("/api/v1/rooms/{code}/deck", code))
                 .andReturn().getResponse().getContentAsString();
@@ -184,7 +200,7 @@ class RoomApiTest extends AbstractIntegrationTest {
     }
 
     private int activeDishes() {
-        return jdbc.queryForObject("SELECT count(*) FROM dish WHERE is_active", Integer.class);
+        return jdbc.queryForObject("SELECT count(*) FROM dish WHERE is_active AND eat_out", Integer.class);
     }
 
     private long tagId(String name) {
@@ -195,7 +211,7 @@ class RoomApiTest extends AbstractIntegrationTest {
         return jdbc.queryForList("""
                 SELECT d.name FROM dish d
                 JOIN dish_tag dt ON dt.dish_id = d.id JOIN tag t ON t.id = dt.tag_id
-                WHERE d.is_active AND t.name = ?
+                WHERE d.is_active AND d.eat_out AND t.name = ?
                 """, String.class, tagName);
     }
 }

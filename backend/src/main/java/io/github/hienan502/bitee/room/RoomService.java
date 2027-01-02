@@ -90,7 +90,7 @@ public class RoomService {
     }
 
     private List<DishResponse> matchingDishes(RoomFilters filters) {
-        return dishService.findDishes(filters.tags(), filters.regions());
+        return dishService.findEatOutDishes(filters.tags(), filters.regions());
     }
 
     private String uniqueCode() {

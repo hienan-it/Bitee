@@ -21,11 +21,11 @@ class SeedDataTest extends AbstractIntegrationTest {
 
     @Test
     void seedsAboutOneHundredActiveDishes() {
-        // 30 from V2 and 71 from V5 (ROADMAP P2-1b).
+        // 30 from V2, 71 from V5 (ROADMAP P2-1b) and 2 home dishes from V7 (P7-2a).
         Integer active = jdbc.queryForObject(
                 "SELECT count(*) FROM dish WHERE is_active", Integer.class);
 
-        assertThat(active).isEqualTo(101);
+        assertThat(active).isEqualTo(103);
     }
 
     @Test
@@ -34,7 +34,7 @@ class SeedDataTest extends AbstractIntegrationTest {
         List<String> placeholders = jdbc.queryForList(
                 "SELECT name FROM dish WHERE image_url LIKE '/images/placeholder-%'", String.class);
 
-        assertThat(placeholders).containsExactlyInAnyOrder("Lẩu mắm", "Phở cuốn");
+        assertThat(placeholders).containsExactlyInAnyOrder("Lẩu mắm", "Phở cuốn", "Canh ngao rau ngót");
     }
 
     @Test
@@ -147,6 +147,21 @@ class SeedDataTest extends AbstractIntegrationTest {
                 """, String.class);
 
         assertThat(neither).isEmpty();
+    }
+
+    @Test
+    void seedsTheFirstThreeRecipes() {
+        List<String> recipes = jdbc.queryForList("""
+                SELECT concat_ws(' | ', d.name, r.role, d.eat_out::text,
+                    (SELECT count(*) FROM recipe_ingredient i WHERE i.dish_id = r.dish_id),
+                    (SELECT count(*) FROM recipe_step s WHERE s.dish_id = r.dish_id))
+                FROM recipe r JOIN dish d ON d.id = r.dish_id
+                """, String.class);
+
+        assertThat(recipes).contains(
+                "Thịt kho tàu | MAIN | true | 13 | 8",
+                "Rau cải thìa xào tỏi | VEGETABLE | false | 9 | 7",
+                "Canh ngao rau ngót | SOUP | false | 10 | 10");
     }
 
     @Test

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Objects;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -28,10 +29,21 @@ public class DishService {
      */
     @Transactional(readOnly = true)
     public List<DishResponse> findDishes(Collection<Long> tagIds, Collection<Region> regions) {
+        return find(tagIds, regions, dish -> true);
+    }
+
+    /** Like {@link #findDishes}, without the dishes that are only cooked at home (ADR 015). */
+    @Transactional(readOnly = true)
+    public List<DishResponse> findEatOutDishes(Collection<Long> tagIds, Collection<Region> regions) {
+        return find(tagIds, regions, Dish::isEatOut);
+    }
+
+    private List<DishResponse> find(Collection<Long> tagIds, Collection<Region> regions, Predicate<Dish> mode) {
         DishFilter filter = DishFilter.of(resolveTags(tagIds),
                 regions.stream().filter(Objects::nonNull).toList());
         // The catalogue is ~100 rows, so filtering in memory is simpler than a dynamic query (ADR 005).
         return dishes.findActiveWithTags().stream()
+                .filter(mode)
                 .filter(filter::matches)
                 .map(DishResponse::from)
                 .toList();
