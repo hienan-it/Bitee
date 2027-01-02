@@ -73,6 +73,8 @@ Direction change: complete the journey for one person before group rooms ([ADR 0
 
 - [x] **P7-1 Recipe format and data model** — based on the owner's first three recipes (one main, one soup, one vegetable): mode (eat out / cook / both), role (main, soup, vegetable, one-dish meal), servings, time, ingredients, steps, source.
 - [ ] **P7-2 Home dishes and recipes** *(needs the owner's recipes)* — first target: about 10 mains, 5 soups, 5 vegetables, photos under the ADR 011 rules.
+  - [x] **P7-2a First three recipes** — thịt kho tàu, rau cải thìa xào tỏi, canh ngao rau ngót (V7).
+  - [ ] **P7-2b The rest** *(needs the owner's recipes)* — and a photo for canh ngao rau ngót.
 - [ ] **P7-3 Mode switch** — "Ăn ngoài | Tự nấu" on the swipe screen; each deck resumes, the basket is shared, last mode remembered.
 - [ ] **P7-4 Recipe screen** — from the Match; a dish in both modes offers the recipe and the Maps link.
 - [ ] **P7-5 Meal suggestion** — after a main dish, suggest a soup and a vegetable, each replaceable; skipped for one-dish meals. Pairing rules in an ADR.

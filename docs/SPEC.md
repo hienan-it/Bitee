@@ -57,7 +57,7 @@ Solo mode reuses the same model: a solo session is a room with one member (simpl
 
 ## 3. Room deck & ordering
 
-- Deck = active dishes matching `room.filters`, ordered by id, then shuffled with `new Random(room.shuffle_seed)`. Same seed → same order for every member.
+- Deck = active dishes to eat out (`eat_out`; the cooking deck comes with P7-3) matching `room.filters`, ordered by id, then shuffled with `new Random(room.shuffle_seed)`. Same seed → same order for every member.
 - The deck is computed when the room is created and members fetch it once (`GET /rooms/{code}/deck`). Filters can't change after creation.
 - Cap the deck at ~40 cards per room so sessions stay short.
 
